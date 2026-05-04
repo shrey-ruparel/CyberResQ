@@ -1,0 +1,881 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ crime.type|safe }} - CyberSafe{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ═══════════ CLOUD BLUE BACKGROUND THEME ═══════════ */
+    /* Target ONLY main and its sections — NOT :root variables which would bleed into footer */
+    main, main section { background: #CDE4F5 !important; }
+
+    /* Badges / pills — make visible on light background */
+    main .cyber-badge { 
+        background: #002A5C !important; 
+        color: #00d4ff !important; 
+        border-color: rgba(0, 212, 255, 0.4) !important; 
+    }
+    main .cyber-badge i { color: #00d4ff !important; }
+
+    /* Breadcrumb floating text */
+    main .breadcrumb-item a, main .breadcrumb-item.active { color: rgba(0,42,92,0.7) !important; }
+    main .breadcrumb-item+.breadcrumb-item::before { color: rgba(0,42,92,0.4) !important; }
+
+    /* GLOBAL within main: invert all text-white/secondary to dark navy */
+    main .text-white { color: #002A5C !important; }
+    main .text-secondary { color: rgba(0,42,92,0.65) !important; }
+    main .lead { color: rgba(0,42,92,0.75) !important; }
+
+    /* RESTORE white text inside dark navy containers */
+    main .cyber-card .text-white, main .cyber-card .text-secondary,
+    main .analysis-panel .text-white, main .analysis-panel .text-secondary,
+    main .analysis-sidebar .text-white, main .analysis-sidebar .text-secondary,
+    main .analysis-content .text-white, main .analysis-content .text-secondary,
+    main .glass-panel .text-white, main .glass-panel .text-secondary,
+    main .pointer-item .text-white,
+    main section.py-5:last-of-type .text-white,
+    main section.py-5:last-of-type .text-secondary,
+    main section.py-5:last-of-type .lead { color: white !important; }
+
+    /* ALL card types → solid Deep Navy */
+    .cyber-card, .analysis-panel, .glass-panel,
+    .analysis-sidebar, .analysis-content { background: #002A5C !important; }
+    .analysis-panel { border-color: rgba(255,255,255,0.1) !important; }
+    .analysis-sidebar { border-right-color: rgba(255,255,255,0.08) !important; border-bottom-color: rgba(255,255,255,0.08) !important; }
+    .pointer-item { background: rgba(255,255,255,0.05) !important; border-color: rgba(255,255,255,0.08) !important; }
+    .reporting-step-indicator { background: linear-gradient(135deg, #1A7FC1, #0e5a8a) !important; }
+
+    /* In-page emergency footer section → Deep Navy */
+    main section.py-5:last-of-type { background: #002A5C !important; }
+    .emergency-call-btn { border-color: rgba(255,255,255,0.3) !important; color: white !important; }
+    .emergency-call-btn:hover { background: rgba(255,255,255,0.1) !important; }
+
+    /* Severity badges */
+    .severity-badge {
+        font-size: 0.85rem;
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .severity-critical {
+        background: linear-gradient(135deg, #dc2626, #b91c1c);
+        color: #fff;
+        box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+    }
+
+    .severity-high {
+        background: linear-gradient(135deg, #fd7e14, #e8590c);
+        color: #fff;
+        box-shadow: 0 4px 15px rgba(253, 126, 20, 0.3);
+    }
+
+    .severity-medium {
+        background: linear-gradient(135deg, #ffc107, #e0a800);
+        color: #000;
+        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+    }
+
+    .severity-low {
+        background: linear-gradient(135deg, #28a745, #1e7e34);
+        color: #fff;
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    /* Section panels */
+    .analysis-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 24px;
+        overflow: hidden;
+    }
+
+    .analysis-sidebar {
+        padding: 2.5rem;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid var(--border-subtle);
+    }
+
+    .analysis-content {
+        padding: 2.5rem;
+    }
+
+    /* Custom Scrollbar */
+    .premium-scroll {
+        max-height: 400px;
+        overflow-y: auto;
+        padding-right: 0.5rem;
+    }
+
+    .premium-scroll::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .premium-scroll::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 10px;
+    }
+
+    .premium-scroll::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+    }
+
+    /* Pointer items */
+    .pointer-item {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 0.6rem;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+    }
+
+    .pointer-item:hover {
+        background: rgba(255, 255, 255, 0.06);
+        transform: translateX(5px);
+    }
+
+    .pointer-icon {
+        width: 32px;
+        height: 32px;
+        background: rgba(0, 212, 255, 0.1);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        flex-shrink: 0;
+    }
+
+    /* Reporting timeline */
+    .reporting-step-indicator {
+        width: 42px;
+        height: 42px;
+        background: linear-gradient(135deg, var(--cyber-blue), #0099cc);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 1.1rem;
+        box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        flex-shrink: 0;
+    }
+
+    /* Carousel */
+    .banner-image-container {
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid var(--border-subtle);
+    }
+
+    .banner-image-container img {
+        transition: transform 0.3s ease;
+    }
+
+    .banner-image-container:hover img {
+        transform: scale(1.03);
+    }
+
+    .carousel-indicators button {
+        background-color: rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        width: 10px;
+        height: 10px;
+        margin: 0 4px;
+    }
+
+    .carousel-indicators button.active {
+        background-color: var(--cyber-blue);
+    }
+
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon {
+        background-color: rgba(0, 0, 0, 0.4);
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+    }
+
+    .carousel-item img {
+        border-radius: 0;
+    }
+
+    /* Solution steps */
+    .solution-content p {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 1.2rem 1.2rem 1.2rem 3.5rem;
+        border-radius: 14px;
+        margin-bottom: 1rem;
+        position: relative;
+        transition: all 0.3s ease;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .solution-content p::before {
+        content: '\f058';
+        font-family: 'Font Awesome 6 Free';
+        font-weight: 900;
+        position: absolute;
+        left: 1.2rem;
+        top: 1.2rem;
+        color: var(--success-color);
+        font-size: 1.2rem;
+    }
+
+    .solution-content p:hover {
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateX(5px);
+    }
+
+    /* Breadcrumb */
+    .breadcrumb-custom {
+        background: transparent;
+        padding: 0;
+    }
+
+    .breadcrumb-custom .breadcrumb-item a {
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+    .breadcrumb-custom .breadcrumb-item a:hover {
+        color: var(--cyber-blue);
+    }
+
+    .breadcrumb-custom .breadcrumb-item.active {
+        color: var(--text-primary);
+    }
+
+    .breadcrumb-custom .breadcrumb-item+.breadcrumb-item::before {
+        color: var(--text-secondary);
+    }
+
+    @media (max-width: 991px) {
+        .analysis-sidebar {
+            border-right: none;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+    }
+
+    @media (max-width: 767px) {
+
+        .analysis-sidebar,
+        .analysis-content {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ═══════════ HERO ═══════════ -->
+<section class="cyber-section scanline-overlay" style="background: var(--bg-void); min-height: auto; padding: 3rem 0;">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="reveal">
+            <ol class="breadcrumb breadcrumb-custom mb-4">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'cyber_crimes' %}">Cyber Crimes</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ crime.type|safe }}</li>
+            </ol>
+        </nav>
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7 reveal">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+                    <span class="badge severity-{{crime.severity|lower}} severity-badge">VERIFIED:
+                        {{crime.severity|title}}</span>
+                    <span class="cyber-badge" style="font-size: 0.75rem;">{{crime.get_category_display}}</span>
+                </div>
+                <div class="cyber-badge mb-3 d-inline-flex" style="font-size: 0.7rem;">
+                    <i class="fas fa-crosshairs me-2"></i>Definition
+                </div>
+                <h1 class="display-4 fw-bold text-white text-sharp mb-4">{{ crime.type|safe }}</h1>
+                <p class="lead text-secondary mb-4" style="line-height: 1.8;">{{ crime.description|safe }}</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#solution-section" class="btn btn-primary btn-lg px-4 py-3" style="border-radius: 14px;">
+                        <i class="fas fa-shield-alt me-2"></i>Immediate Protection
+                    </a>
+                    <a href="#how-it-works" class="btn btn-outline-primary btn-lg px-4 py-3"
+                        style="border-radius: 14px;">
+                        <i class="fas fa-search-plus me-2"></i>Analysis
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 reveal-scale">
+                {% if crime.image_1 %}
+                <div class="banner-image-container">
+                    <img src="{{ crime.image_1.url }}" alt="How {{ crime.type|safe }} works" class="img-fluid w-100"
+                        style="max-height: 400px; object-fit: cover;">
+                </div>
+                {% else %}
+                <div class="cyber-card d-flex align-items-center justify-content-center p-5" style="min-height: 250px;">
+                    <div class="text-center">
+                        <i class="fas fa-film fa-3x text-cyber mb-3" style="opacity: 0.3;"></i>
+                        <h6 class="text-secondary">Visual guide coming soon</h6>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Banner Image -->
+{% if crime.banner_image %}
+<section class="py-4" style="background: var(--bg-void);">
+    <div class="container reveal">
+        <div class="banner-image-container">
+            <img src="{{ crime.banner_image.url }}" alt="{{ crime.type|safe }} Banner" class="img-fluid w-100"
+                style="max-height: 400px; object-fit: cover;">
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══════════ HOW IT WORKS ═══════════ -->
+<section id="how-it-works" class="py-5" style="background: var(--bg-primary);">
+    <div class="container">
+        <div class="text-center mb-5 reveal">
+            <div class="cyber-badge mb-3 d-inline-flex">
+                <span class="pulse-dot me-2"></span>Live Tactical Analysis
+            </div>
+            <h2 class="display-5 fw-bold text-white text-sharp">How it <span class="text-gradient-cyber">Works?</span>
+            </h2>
+            <p class="text-secondary mt-3">A technical breakdown of attack vectors and exploitation methods.</p>
+        </div>
+
+        <div class="analysis-panel reveal">
+            <div class="row g-0">
+                <div class="col-lg-4">
+                    <div class="analysis-sidebar"
+                        style="background: linear-gradient(135deg, rgba(0,212,255,0.04) 0%, transparent 100%);">
+                        <div class="mb-5">
+                            <i class="fas fa-microchip fa-3x text-cyber mb-3" style="opacity: 0.7;"></i>
+                            <h4 class="text-white fw-bold mb-2">Threat Intelligence</h4>
+                            <p class="text-secondary small mb-0">Security-verified breakdown of the perpetrator's modus
+                                operandi.</p>
+                        </div>
+                        <div class="mt-auto">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="rounded-2 d-flex align-items-center justify-content-center me-3"
+                                    style="width: 36px; height: 36px; background: rgba(0,212,255,0.08); border: 1px solid var(--cyber-blue-border);">
+                                    <i class="fas fa-shield-alt text-cyber small"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white fw-bold mb-0 small">Verified Attack Chain</p>
+                                    <p class="text-secondary mb-0" style="font-size: 0.7rem;">Analysis Complete</p>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-2 d-flex align-items-center justify-content-center me-3"
+                                    style="width: 36px; height: 36px; background: var(--accent-gold-soft); border: 1px solid var(--accent-gold-border);">
+                                    <i class="fas fa-lock small" style="color: var(--accent-gold);"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white fw-bold mb-0 small">Encrypted Recovery</p>
+                                    <p class="text-secondary mb-0" style="font-size: 0.7rem;">Recommended Strategy</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="analysis-content">
+                        {% if crime.how_it_works %}
+                        <div class="premium-scroll">
+                            {% for point in crime.how_it_works.splitlines %}
+                            {% if point.strip %}
+                            <div class="pointer-item">
+                                <div class="pointer-icon"><i class="fas fa-arrow-right text-cyber small"></i></div>
+                                <div class="text-white small" style="opacity: 0.8;">{{ point.strip }}</div>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-bolt fa-3x text-cyber mb-3" style="opacity: 0.2;"></i>
+                            <h5 class="text-white mb-2">Compiling Technical Briefing</h5>
+                            <p class="text-secondary small">Our team is validating the execution steps for this threat
+                                variant.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ IMPACT ═══════════ -->
+<section id="impact-section" class="py-5" style="background: var(--bg-void);">
+    <div class="container">
+        <div class="text-center mb-5 reveal">
+            <div class="d-inline-flex align-items-center rounded-pill px-3 py-1 mb-3"
+                style="background: rgba(220,38,38,0.06); border: 1px solid rgba(220,38,38,0.15);">
+                <div class="pulse-dot me-2" style="background: #ef4444; box-shadow: 0 0 10px rgba(239,68,68,0.5);">
+                </div>
+                <span class="small fw-bold text-uppercase" style="color: #ef4444; letter-spacing: 1.5px;">High-Risk
+                    Assessment</span>
+            </div>
+            <h2 class="display-5 fw-bold text-white text-sharp">The <span style="color: #ef4444;">Impact</span></h2>
+            <p class="text-secondary mt-3">Critical consequences and potential exploitation pathways.</p>
+        </div>
+
+        <div class="analysis-panel reveal" style="border-color: rgba(220,38,38,0.1);">
+            <div class="row g-0">
+                <div class="col-lg-4">
+                    <div class="analysis-sidebar"
+                        style="background: linear-gradient(135deg, rgba(220,38,38,0.04) 0%, transparent 100%);">
+                        <div class="mb-5">
+                            <i class="fas fa-biohazard fa-3x mb-3" style="color: #ef4444; opacity: 0.7;"></i>
+                            <h4 class="text-white fw-bold mb-2">Consequences</h4>
+                            <p class="text-secondary small mb-0">Damage report indicating impacts of the exploitation
+                                cycle.</p>
+                        </div>
+                        <div class="mt-auto">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="rounded-2 d-flex align-items-center justify-content-center me-3"
+                                    style="width: 36px; height: 36px; background: rgba(220,38,38,0.08); border: 1px solid rgba(220,38,38,0.2);">
+                                    <i class="fas fa-user-slash small" style="color: #ef4444;"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white fw-bold mb-0 small">Privacy Breach</p>
+                                    <p class="mb-0" style="font-size: 0.7rem; color: #ef4444;">Immediate Risk</p>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-2 d-flex align-items-center justify-content-center me-3"
+                                    style="width: 36px; height: 36px; background: rgba(220,38,38,0.08); border: 1px solid rgba(220,38,38,0.2);">
+                                    <i class="fas fa-coins small" style="color: #ef4444;"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white fw-bold mb-0 small">Financial Loss</p>
+                                    <p class="mb-0" style="font-size: 0.7rem; color: #ef4444;">Potential Escalation</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="analysis-content">
+                        {% if crime.impact %}
+                        <div class="premium-scroll">
+                            {% for line in crime.impact.splitlines %}
+                            {% if line.strip %}
+                            <div class="pointer-item"
+                                style="background: rgba(220,38,38,0.03); border-color: rgba(220,38,38,0.08);">
+                                <div class="pointer-icon" style="background: rgba(220,38,38,0.1);">
+                                    <i class="fas fa-exclamation-triangle small" style="color: #ef4444;"></i>
+                                </div>
+                                <div class="text-white small" style="opacity: 0.8;">{{ line.strip }}</div>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-hourglass-start fa-3x mb-3" style="color: #ef4444; opacity: 0.2;"></i>
+                            <h5 class="text-white mb-2">Assessment Underway</h5>
+                            <p class="text-secondary small">Impact vector analysis is being finalized.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ SOLUTION & NEXT STEPS ═══════════ -->
+<section id="solution-section" class="py-5" style="background: var(--bg-primary);">
+    <div class="container">
+        <div class="text-center mb-5 reveal">
+            <div class="d-inline-flex align-items-center rounded-pill px-3 py-1 mb-3"
+                style="background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.15);">
+                <div class="pulse-dot me-2"
+                    style="background: var(--success-color); box-shadow: 0 0 10px rgba(16,185,129,0.4);"></div>
+                <span class="small fw-bold text-uppercase"
+                    style="color: var(--success-color); letter-spacing: 1.5px;">Protocol Active</span>
+            </div>
+            <h2 class="display-5 fw-bold text-white text-sharp">Solution & <span
+                    style="color: var(--success-color);">Next Steps</span></h2>
+            <p class="text-secondary mt-3">Follow these recovery procedures to secure your digital assets.</p>
+        </div>
+
+        <div class="analysis-panel reveal" style="border-color: rgba(16,185,129,0.1);">
+            <div class="row g-0">
+                <div class="col-lg-4">
+                    <div class="analysis-sidebar"
+                        style="background: linear-gradient(135deg, rgba(16,185,129,0.04) 0%, transparent 100%);">
+                        <div class="mb-5">
+                            <i class="fas fa-shield-alt fa-3x mb-3"
+                                style="color: var(--success-color); opacity: 0.7;"></i>
+                            <h4 class="text-white fw-bold mb-2">Remediation</h4>
+                            <p class="text-secondary small mb-0">Step-by-step restoration of security perimeters.</p>
+                        </div>
+                        <div class="mt-auto">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="rounded-2 d-flex align-items-center justify-content-center me-3"
+                                    style="width: 36px; height: 36px; background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2);">
+                                    <i class="fas fa-first-aid small" style="color: var(--success-color);"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white fw-bold mb-0 small">Immediate Action</p>
+                                    <p class="mb-0" style="font-size: 0.7rem; color: var(--success-color);">Priority 01
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-2 d-flex align-items-center justify-content-center me-3"
+                                    style="width: 36px; height: 36px; background: var(--cyber-blue-soft); border: 1px solid var(--cyber-blue-border);">
+                                    <i class="fas fa-life-ring text-cyber small"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white fw-bold mb-0 small">Support Protocol</p>
+                                    <p class="text-secondary mb-0" style="font-size: 0.7rem;">Assistance Available</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="analysis-content">
+                        {% if crime.solution %}
+                        <div class="premium-scroll">
+                            {% for step in crime.solution.splitlines %}
+                            {% if step.strip %}
+                            <div class="pointer-item"
+                                style="background: rgba(16,185,129,0.03); border-color: rgba(16,185,129,0.08);">
+                                <div class="pointer-icon" style="background: rgba(16,185,129,0.1);">
+                                    <i class="fas fa-check small" style="color: var(--success-color);"></i>
+                                </div>
+                                <div class="text-white small" style="opacity: 0.8;">{{ step.strip }}</div>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-file-shield fa-3x mb-3"
+                                style="color: var(--success-color); opacity: 0.2;"></i>
+                            <h5 class="text-white mb-2">Finalizing Recovery Roadmap</h5>
+                            <p class="text-secondary small">Remediation steps are being validated.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ PREVENTION & PROTECTION ═══════════ -->
+<section class="py-5 glow-track" style="background: var(--bg-void);">
+    <div class="container">
+        <div class="text-center mb-5 reveal">
+            <div class="cyber-badge mb-3 d-inline-flex"
+                style="border-color: rgba(16,185,129,0.3); color: var(--success-color);">
+                <i class="fas fa-check-double me-2"></i>Active Defense Protocol
+            </div>
+            <h2 class="display-5 fw-bold text-white text-sharp">Prevention & <span
+                    style="color: var(--success-color);">Protection</span></h2>
+            <p class="text-secondary mt-3">Proactive measures to neutralize future exploitation attempts.</p>
+        </div>
+
+        <div class="row g-4 stagger-container reveal">
+            <!-- Best Practices -->
+            <div class="col-lg-4 stagger-child">
+                <div class="cyber-card h-100 p-4" style="border-color: rgba(16,185,129,0.15);">
+                    <h5 class="fw-bold text-white mb-4"><i class="fas fa-check-double me-2"
+                            style="color: var(--success-color);"></i>Best Practices</h5>
+                    <ul class="list-unstyled mb-0">
+                        {% if crime.prevention_tip_1 %}
+                        <li class="d-flex mb-3"><i class="fas fa-check me-3 mt-1"
+                                style="color: var(--success-color);"></i><span class="text-secondary small">{{ crime.prevention_tip_1 }}</span></li>
+                        {% endif %}
+                        {% if crime.prevention_tip_2 %}
+                        <li class="d-flex mb-3"><i class="fas fa-check me-3 mt-1"
+                                style="color: var(--success-color);"></i><span class="text-secondary small">{{ crime.prevention_tip_2 }}</span></li>
+                        {% endif %}
+                        {% if crime.prevention_tip_3 %}
+                        <li class="d-flex mb-3"><i class="fas fa-check me-3 mt-1"
+                                style="color: var(--success-color);"></i><span class="text-secondary small">{{ crime.prevention_tip_3 }}</span></li>
+                        {% endif %}
+                        {% if crime.prevention_tip_4 %}
+                        <li class="d-flex mb-3"><i class="fas fa-check me-3 mt-1"
+                                style="color: var(--success-color);"></i><span class="text-secondary small">{{ crime.prevention_tip_4 }}</span></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Guardient -->
+            <div class="col-lg-4 stagger-child">
+                <div class="cyber-card h-100 p-4 text-center d-flex flex-column"
+                    style="border-color: var(--cyber-blue-border);">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center mx-auto mb-4"
+                        style="width: 72px; height: 72px; background: var(--cyber-blue-soft); border: 1px solid var(--cyber-blue-border);">
+                        <i class="fas fa-user-shield fa-2x text-cyber"></i>
+                    </div>
+                    <h4 class="fw-bold text-white mb-3">Guardient</h4>
+                    <p class="text-secondary small mb-4 flex-grow-1">Advanced AI-powered monitoring to detect threats
+                        before they harm you. Real-time protection for your digital life.</p>
+                    <a href="https://play.google.com/store/apps/details?id=com.deepcytes.guardient" target="_blank"
+                        class="btn btn-outline-primary px-4 py-2 mt-auto" style="border-radius: 12px;">
+                        <i class="fas fa-lock me-2"></i>Get Guardient
+                    </a>
+                </div>
+            </div>
+
+            <!-- LockGuard -->
+            <div class="col-lg-4 stagger-child">
+                <div class="cyber-card h-100 p-4 text-center d-flex flex-column"
+                    style="border-color: var(--accent-gold-border);">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center mx-auto mb-4"
+                        style="width: 72px; height: 72px; background: var(--accent-gold-soft); border: 1px solid var(--accent-gold-border);">
+                        <i class="fas fa-key fa-2x" style="color: var(--accent-gold);"></i>
+                    </div>
+                    <h4 class="fw-bold text-white mb-3">LockGuard</h4>
+                    <p class="text-secondary small mb-4 flex-grow-1">Enterprise-grade device encryption and access
+                        control. Secure your data with military-grade technology.</p>
+                    <a href="https://play.google.com/store/apps/details?id=com.deepcytes.lockguard" target="_blank"
+                        class="btn px-4 py-2 mt-auto"
+                        style="border-radius: 12px; background: var(--accent-gold-soft); color: var(--accent-gold); border: 1px solid var(--accent-gold-border);">
+                        <i class="fas fa-shield-alt me-2"></i>Install LockGuard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ INCIDENT REPORTING ═══════════ -->
+<section class="py-5" style="background: var(--bg-primary);">
+    <div class="container">
+        <div class="analysis-panel reveal">
+            <div class="row g-0">
+                <div class="col-lg-4">
+                    <div class="analysis-sidebar"
+                        style="background: linear-gradient(135deg, rgba(0,212,255,0.04) 0%, transparent 100%);">
+                        <div class="mb-4">
+                            <div class="cyber-badge mb-3 d-inline-flex" style="font-size: 0.7rem;">
+                                <span class="pulse-dot me-2"></span>Response Protocol
+                            </div>
+                            <h4 class="text-white fw-bold mb-2">Incident Reporting</h4>
+                            <p class="text-secondary small mb-0">Mandatory steps to mitigate exploitation and secure
+                                official recourse.</p>
+                        </div>
+                        <div class="mt-auto">
+                            <div class="glass-panel p-3 mb-2 d-flex align-items-center">
+                                <i class="fas fa-phone-alt text-cyber me-3"></i>
+                                <div>
+                                    <p class="text-white fw-bold mb-0 small">Emergency Hotline</p>
+                                    <p class="text-cyber mb-0" style="font-size: 0.7rem;">Call 1930 Immediately</p>
+                                </div>
+                            </div>
+                            <div class="glass-panel p-3 d-flex align-items-center">
+                                <i class="fas fa-university text-cyber me-3"></i>
+                                <div>
+                                    <p class="text-white fw-bold mb-0 small">Financial Security</p>
+                                    <p class="text-cyber mb-0" style="font-size: 0.7rem;">Alert Bank Relations</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="analysis-content">
+                        <div class="d-flex flex-column gap-3">
+                            {% if crime.reporting_step_1 %}
+                            <div class="d-flex align-items-start">
+                                <div class="reporting-step-indicator me-3">1</div>
+                                <div class="pt-1">
+                                    <p class="text-white fw-bold mb-1">Immediate Containment</p>
+                                    <p class="text-secondary small mb-0">{{ crime.reporting_step_1 }}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if crime.reporting_step_2 %}
+                            <div class="d-flex align-items-start">
+                                <div class="reporting-step-indicator me-3">2</div>
+                                <div class="pt-1">
+                                    <p class="text-white fw-bold mb-1">Evidence Acquisition</p>
+                                    <p class="text-secondary small mb-0">{{ crime.reporting_step_2 }}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if crime.reporting_step_3 %}
+                            <div class="d-flex align-items-start">
+                                <div class="reporting-step-indicator me-3">3</div>
+                                <div class="pt-1">
+                                    <p class="text-white fw-bold mb-1">Official Portal Entry</p>
+                                    <p class="text-secondary small mb-0">{{ crime.reporting_step_3 }}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if crime.reporting_step_4 %}
+                            <div class="d-flex align-items-start">
+                                <div class="reporting-step-indicator me-3">4</div>
+                                <div class="pt-1">
+                                    <p class="text-white fw-bold mb-1">National Helpline</p>
+                                    <p class="text-secondary small mb-0">{{ crime.reporting_step_4 }}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if crime.reporting_step_5 %}
+                            <div class="d-flex align-items-start">
+                                <div class="reporting-step-indicator me-3">5</div>
+                                <div class="pt-1">
+                                    <p class="text-white fw-bold mb-1">Bank Notification</p>
+                                    <p class="text-secondary small mb-0">{{ crime.reporting_step_5 }}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if crime.reporting_step_6 %}
+                            <div class="d-flex align-items-start">
+                                <div class="reporting-step-indicator me-3">6</div>
+                                <div class="pt-1">
+                                    <p class="text-white fw-bold mb-1">Legal Enforcement</p>
+                                    <p class="text-secondary small mb-0">{{ crime.reporting_step_6 }}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ RELATED INFORMATION ═══════════ -->
+<section class="py-5" style="background: var(--bg-void);">
+    <div class="container">
+        <div class="text-center mb-5 reveal">
+            <h2 class="display-5 fw-bold text-white text-sharp">Related <span
+                    class="text-gradient-cyber">Information</span></h2>
+            <p class="text-secondary mt-3">Learn more about cybersecurity and protection.</p>
+        </div>
+
+        <div class="row g-4 stagger-container reveal">
+            <div class="col-md-4 stagger-child">
+                <div class="cyber-card h-100 text-center p-4">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center mx-auto mb-3"
+                        style="width: 60px; height: 60px; background: var(--accent-gold-soft); border: 1px solid var(--accent-gold-border);">
+                        <i class="fas fa-book fa-lg" style="color: var(--accent-gold);"></i>
+                    </div>
+                    <h5 class="fw-bold text-white mb-2">Security Guide</h5>
+                    <p class="text-secondary small mb-4">Comprehensive guide to staying safe online with best practices.
+                    </p>
+                    <a href="{% url 'citizen_safety' %}" class="btn btn-sm btn-outline-primary px-4"
+                        style="border-radius: 10px;">Read Guide</a>
+                </div>
+            </div>
+            <div class="col-md-4 stagger-child">
+                <div class="cyber-card h-100 text-center p-4">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center mx-auto mb-3"
+                        style="width: 60px; height: 60px; background: var(--cyber-blue-soft); border: 1px solid var(--cyber-blue-border);">
+                        <i class="fas fa-graduation-cap fa-lg text-cyber"></i>
+                    </div>
+                    <h5 class="fw-bold text-white mb-2">Training Modules</h5>
+                    <p class="text-secondary small mb-4">Interactive courses to enhance your digital safety.</p>
+                    <span class="btn btn-sm btn-outline-primary px-4" style="border-radius: 10px;">Start Learning</span>
+                </div>
+            </div>
+            <div class="col-md-4 stagger-child">
+                <div class="cyber-card h-100 text-center p-4">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center mx-auto mb-3"
+                        style="width: 60px; height: 60px; background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25);">
+                        <i class="fas fa-tools fa-lg" style="color: var(--success-color);"></i>
+                    </div>
+                    <h5 class="fw-bold text-white mb-2">Security Tools</h5>
+                    <p class="text-secondary small mb-4">Free tools to check your security status.</p>
+                    <a href="{% url 'home' %}#exposure" class="btn btn-sm btn-outline-primary px-4"
+                        style="border-radius: 10px;">Use Tools</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ EMERGENCY FOOTER ═══════════ -->
+<section class="py-5" style="background: var(--bg-void); border-top: 1px solid rgba(255, 255, 255, 0.05);">
+    <div class="container py-5 reveal text-center">
+        <div class="mb-4">
+            <i class="fa-solid fa-triangle-exclamation text-danger display-4"
+                style="filter: drop-shadow(0 0 15px rgba(239, 68, 68, 0.4)); opacity: 0.9; font-family: 'Font Awesome 6 Free', 'Font Awesome 5 Free', sans-serif; font-weight: 900;"></i>
+        </div>
+        <h2 class="text-white fw-bold mb-4 display-5" style="font-family: 'Rajdhani', sans-serif;">Emergency? Report
+            Immediately!</h2>
+        <p class="text-secondary mb-5 mx-auto lead" style="max-width: 800px;">
+            If you're currently facing a cyber attack or have been victimized, don't wait. Report it immediately through
+            official channels.
+        </p>
+        <div class="d-flex justify-content-center gap-4 flex-wrap">
+            <a href="https://cybercrime.gov.in" target="_blank"
+                class="btn emergency-call-btn px-5 py-3 d-flex align-items-center gap-3">
+                <i class="fas fa-up-right-from-square"></i>
+                <span class="fw-bold">Cybercrime Portal</span>
+            </a>
+            <a href="tel:1930" class="btn emergency-call-btn px-5 py-3 d-flex align-items-center gap-3">
+                <i class="fas fa-phone"></i>
+                <span class="fw-bold">Call 1930</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<style>
+    .emergency-call-btn {
+        background: transparent;
+        border: 1px solid rgba(0, 212, 255, 0.3);
+        color: white;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        font-family: 'Rajdhani', sans-serif;
+        letter-spacing: 0.5px;
+    }
+
+    .emergency-call-btn:hover {
+        background: rgba(0, 212, 255, 0.05);
+        border-color: #00d4ff;
+        box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        color: white;
+        transform: translateY(-3px);
+    }
+</style>
+
+<!-- Carousel JavaScript -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const carousel = document.getElementById('imageCarousel');
+        if (carousel) {
+            const carouselInstance = new bootstrap.Carousel(carousel, { interval: 5000, wrap: true });
+            carousel.addEventListener('mouseenter', function () { carouselInstance.pause(); });
+            carousel.addEventListener('mouseleave', function () { carouselInstance.cycle(); });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowLeft') carouselInstance.prev();
+                else if (e.key === 'ArrowRight') carouselInstance.next();
+            });
+            let startX = 0, endX = 0;
+            carousel.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; });
+            carousel.addEventListener('touchend', function (e) {
+                endX = e.changedTouches[0].clientX;
+                const diff = startX - endX;
+                if (Math.abs(diff) > 50) { diff > 0 ? carouselInstance.next() : carouselInstance.prev(); }
+            });
+        }
+    });
+</script>
+{% endblock %}

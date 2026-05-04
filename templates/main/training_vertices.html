@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Training Vertices - CyberSafe{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background-color: var(--cloud-white, #CDE4F5); min-height: 100vh;">
+    <div class="container text-center pt-5">
+        <div class="official-badge mb-4 d-inline-flex align-items-center px-3 py-1 rounded-pill" style="background: rgba(26, 95, 158, 0.1); border: 1px solid rgba(26, 95, 158, 0.2); color: var(--corp-blue, #1A5F9E); font-weight: bold; letter-spacing: 1px; text-transform: uppercase; font-size: 0.85rem;">
+            <i class="fas fa-graduation-cap me-2"></i>
+            Coming Soon
+        </div>
+        <h1 class="display-3 fw-bold" style="color: var(--deep-navy, #002A5C);">Training Vertices</h1>
+        <p class="lead mt-3 mx-auto" style="max-width: 600px; color: var(--slate, #333);">
+            Our interactive cybersecurity training modules are currently under development. Check back soon for comprehensive, hands-on training exercises.
+        </p>
+        
+        <div class="mt-5 mb-5">
+            <i class="fas fa-laptop-code fa-6x" style="color: var(--corp-blue, #1A5F9E); opacity: 0.3; filter: drop-shadow(0 0 20px rgba(26, 95, 158, 0.4));"></i>
+        </div>
+        
+        <div class="mt-4">
+            <a href="{% url 'home' %}" class="btn btn-primary px-5 py-3 rounded-pill fw-bold shadow" style="background-color: var(--corp-blue, #1A5F9E); border: none;">
+                Return to Dashboard
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

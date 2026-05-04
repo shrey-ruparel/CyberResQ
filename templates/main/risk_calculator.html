@@ -1,0 +1,431 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Personal Cyber Risk Assessment - CyberSafe Score{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ═══════════ CYBER-TECH ASSESSMENT THEME ═══════════ */
+    :root {
+        --crit-red: #ff4d4d;
+        --action-blue: #00d4ff;
+        --step-gold: #ffcc00;
+        --bg-void: #020617;
+        --card-bg: rgba(15, 23, 42, 0.8);
+    }
+
+    body { background: var(--bg-void) !important; color: white !important; min-height: 100vh; }
+
+    .calc-container {
+        padding-top: 120px;
+        padding-bottom: 60px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background: radial-gradient(circle at center top, rgba(0, 212, 255, 0.08) 0%, transparent 60%);
+    }
+
+    .q-card {
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        width: 100%;
+        max-width: 800px;
+        padding: 35px 40px;
+        backdrop-filter: blur(20px);
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        z-index: 2;
+    }
+
+    /* Progress UI */
+    .progress-track {
+        height: 6px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 10px;
+        margin-bottom: 40px;
+        position: relative;
+    }
+
+    .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(to right, var(--action-blue), #00ffcc);
+        border-radius: 10px;
+        transition: width 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+        box-shadow: 0 0 10px var(--action-blue);
+    }
+
+    .progress-stats {
+        display: flex;
+        justify-content: space-between;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8rem;
+        color: #94a3b8;
+        margin-bottom: 10px;
+    }
+
+    /* Questions UI */
+    .q-title {
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 700;
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        line-height: 1.2;
+    }
+
+    .section-label {
+        font-family: 'JetBrains Mono', monospace;
+        color: var(--action-blue);
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 2px;
+        margin-bottom: 15px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .option-btn {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 14px 25px;
+        margin-bottom: 12px;
+        color: #cbd5e1;
+        text-align: left;
+        font-size: 1.05rem;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        cursor: pointer;
+    }
+
+    .option-btn:hover {
+        background: rgba(0, 212, 255, 0.05);
+        border-color: var(--action-blue);
+        color: white;
+        transform: translateX(10px);
+        box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+    }
+
+    .option-btn.active {
+        background: linear-gradient(to right, rgba(0, 212, 255, 0.2), transparent);
+        border-color: var(--action-blue);
+        color: white;
+    }
+
+    .option-letter {
+        width: 35px;
+        height: 35px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+    }
+
+    .option-btn:hover .option-letter {
+        background: var(--action-blue);
+        color: var(--bg-void);
+    }
+
+    /* Result UI */
+    .result-view { text-align: center; display: none; }
+    
+    .score-circle {
+        width: 200px;
+        height: 200px;
+        border: 10px solid var(--action-blue);
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 30px;
+        box-shadow: 0 0 40px rgba(0, 212, 255, 0.2);
+    }
+
+    .risk-level-badge {
+        padding: 10px 30px;
+        border-radius: 50px;
+        font-weight: 800;
+        text-transform: uppercase;
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+        display: inline-block;
+    }
+
+    .retry-btn {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: white;
+        padding: 15px 40px;
+        border-radius: 50px;
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        margin-top: 30px;
+    }
+
+    .retry-btn:hover {
+        background: white;
+        color: black;
+    }
+
+    /* Animations */
+    .fade-in-up {
+        animation: fadeInUp 0.6s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="calc-container">
+    <!-- Hero Text Element -->
+    <div class="container text-center mb-5 fade-in-up" style="z-index: 1; max-width: 700px;">
+        <h1 class="hero-h1 mb-3" style="font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 3.5rem;">
+            Cyber Risk <span style="color:var(--action-blue);">Assessor</span>
+        </h1>
+        <p class="text-secondary fs-5 mx-auto">
+            Answer 10 quick situational questions to uncover hidden vulnerabilities in your digital footprint and get a personalized security roadmap.
+        </p>
+    </div>
+
+    <div class="q-card reveal" id="calculator-box">
+        <!-- Progress Info -->
+        <div class="progress-stats">
+            <span id="current-section-name">SECURITY PROTOCOL</span>
+            <span id="step-count">Question 1 / 10</span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="p-bar"></div>
+        </div>
+
+        <!-- Question View -->
+        <div id="question-view">
+            <span class="section-label" id="q-section">Password & Account</span>
+            <h2 class="q-title" id="q-text">Loading security parameters...</h2>
+            
+            <div id="options-container">
+                <!-- Buttons added via JS -->
+            </div>
+        </div>
+
+        <!-- Result View -->
+        <div class="result-view" id="result-view">
+            <h2 class="hero-h1 mb-4">Risk Audit <span style="color:var(--action-blue);">Complete</span></h2>
+            
+            <div class="score-circle">
+                <div style="font-size: 0.8rem; opacity: 0.7;">TOTAL SCORE</div>
+                <div style="font-size: 4rem; font-weight: 800; font-family: 'Rajdhani', sans-serif;" id="final-score">85</div>
+                <div style="font-size: 0.8rem; opacity: 0.7;">/ 100</div>
+            </div>
+
+            <div class="risk-level-badge" id="risk-label">SECURE</div>
+            <p id="risk-description" class="text-secondary px-lg-5">You have strong security habits. Keep maintaining your digital hygiene to stay safe.</p>
+            
+            <a href="{% url 'reporting_guide' %}" class="retry-btn me-3"><i class="fa-solid fa-file-contract"></i> Reporting Guide</a>
+            <a href="javascript:location.reload();" class="retry-btn"><i class="fa-solid fa-rotate-right"></i> Restart Test</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const riskQuestions = [
+        // 1. Password Management
+        {
+            section: '🔐 Password & Account',
+            q: 'How do you manage your passwords?',
+            options: [
+                { text: 'I use a password manager (unique for each account)', weight: 0 },
+                { text: 'I reuse the same password across multiple accounts', weight: 8 },
+                { text: 'I use simple, easy-to-remember passwords', weight: 10 },
+                { text: 'I write them down physically', weight: 4 }
+            ]
+        },
+        // 2. MFA / 2FA Usage
+        {
+            section: '🔐 Password & Account',
+            q: 'Do you use MFA/2FA on your email and banking accounts?',
+            options: [
+                { text: 'Yes, app-based (Google Authenticator / Authy)', weight: 0 },
+                { text: 'Yes, SMS OTP only', weight: 4 },
+                { text: 'No, but I\'m aware of it', weight: 8 },
+                { text: 'No, I don\'t use it', weight: 10 }
+            ]
+        },
+        // 3. UPI Scam Awareness
+        {
+            section: '💳 Financial & UPI',
+            q: 'Have you ever entered your UPI PIN to "receive" money?',
+            options: [
+                { text: 'Never — I know that\'s a scam', weight: 0 },
+                { text: 'Once or twice, but not sure', weight: 7 },
+                { text: 'Yes, I did', weight: 10 }
+            ]
+        },
+        // 4. OTP Sharing
+        {
+            section: '💳 Financial & UPI',
+            q: 'Have you shared your OTP with someone claiming to be bank official?',
+            options: [
+                { text: 'Never', weight: 0 },
+                { text: 'Once, under pressure', weight: 8 },
+                { text: 'Yes, more than once', weight: 10 }
+            ]
+        },
+        // 5. Device Updates
+        {
+            section: '📱 Device & App',
+            q: 'How often do you update your phone\'s OS and apps?',
+            options: [
+                { text: 'As soon as updates are available', weight: 0 },
+                { text: 'Every few months', weight: 5 },
+                { text: 'Rarely or never', weight: 10 }
+            ]
+        },
+        // 6. APK Installation
+        {
+            section: '📱 Device & App',
+            q: 'Have you ever installed an APK from outside official store?',
+            options: [
+                { text: 'Never', weight: 0 },
+                { text: 'Once or twice', weight: 6 },
+                { text: 'Frequently', weight: 10 }
+            ]
+        },
+        // 7. Phishing Link Behavior
+        {
+            section: '🎣 Phishing & Scams',
+            q: 'Clicked a link from an unknown WhatsApp/SMS number?',
+            options: [
+                { text: 'Never', weight: 0 },
+                { text: 'Occasionally', weight: 7 },
+                { text: 'Frequently', weight: 10 }
+            ]
+        },
+        // 8. Aadhaar Sharing
+        {
+            section: '🪪 Identity & Aadhaar',
+            q: 'Shared Aadhaar photocopy without purpose note?',
+            options: [
+                { text: 'Never — always write purpose', weight: 0 },
+                { text: 'Sometimes without note', weight: 6 },
+                { text: 'Share freely when asked', weight: 10 }
+            ]
+        },
+        // 9. Social Media Exposure
+        {
+            section: '🌐 Social Media',
+            q: 'Accept unknown friend/follow requests?',
+            options: [
+                { text: 'Rarely or never', weight: 0 },
+                { text: 'Sometimes', weight: 5 },
+                { text: 'Frequently', weight: 10 }
+            ]
+        },
+        // 10. Incident Response Awareness
+        {
+            section: '🚨 Incident Response',
+            q: 'Do you know what to do if hacked/money lost?',
+            options: [
+                { text: 'Yes — 1930, portal, bank contact', weight: 0 },
+                { text: 'I have a vague idea', weight: 6 },
+                { text: 'No idea what steps to take', weight: 10 }
+            ]
+        }
+    ];
+
+    let currentIdx = 0;
+    let totalScore = 0;
+
+    function renderQuestion() {
+        if (currentIdx >= riskQuestions.length) {
+            showResult();
+            return;
+        }
+
+        const question = riskQuestions[currentIdx];
+        const percent = ((currentIdx) / riskQuestions.length) * 100;
+        
+        document.getElementById('p-bar').style.width = percent + '%';
+        document.getElementById('step-count').innerText = `Question ${currentIdx + 1} / ${riskQuestions.length}`;
+        document.getElementById('q-section').innerText = question.section;
+        document.getElementById('q-text').innerText = question.q;
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        
+        question.options.forEach((opt, i) => {
+            const letter = String.fromCharCode(65 + i);
+            const btn = document.createElement('div');
+            btn.className = 'option-btn fade-in-up';
+            btn.style.animationDelay = (i * 0.1) + 's';
+            btn.innerHTML = `<div class="option-letter">${letter}</div> <div>${opt.text}</div>`;
+            btn.onclick = () => selectOption(opt.weight);
+            container.appendChild(btn);
+        });
+    }
+
+    function selectOption(weight) {
+        totalScore += weight;
+        currentIdx++;
+        
+        // Brief pause for visual feedback
+        const activeBtn = event.currentTarget;
+        activeBtn.classList.add('active');
+        
+        setTimeout(renderQuestion, 300);
+    }
+
+    function showResult() {
+        document.getElementById('question-view').style.display = 'none';
+        document.getElementById('result-view').style.display = 'block';
+        document.getElementById('p-bar').style.width = '100%';
+        document.getElementById('final-score').innerText = totalScore;
+        
+        const label = document.getElementById('risk-label');
+        const desc = document.getElementById('risk-description');
+        
+        if (totalScore <= 16) {
+            label.innerText = 'SECURE';
+            label.style.background = 'rgba(0, 255, 102, 0.1)';
+            label.style.color = '#00ff66';
+            desc.innerText = "Excellent habits! You possess strong defensive awareness. Stay vigilant as cyber threats evolve.";
+        } else if (totalScore <= 40) {
+            label.innerText = 'VULNERABLE';
+            label.style.background = 'rgba(0, 212, 255, 0.1)';
+            label.style.color = '#00d4ff';
+            desc.innerText = "You have basic awareness but are making some risky trade-offs. We recommend reviewing our security protocols.";
+        } else if (totalScore <= 72) {
+            label.innerText = 'HIGH RISK';
+            label.style.background = 'rgba(255, 204, 0, 0.1)';
+            label.style.color = '#ffcc00';
+            desc.innerText = "Your digital profile is highly exposed. You are a prime target for fraudsters. Immediate hygiene improvements are needed.";
+        } else {
+            label.innerText = 'CRITICAL';
+            label.style.background = 'rgba(255, 77, 77, 0.1)';
+            label.style.color = '#ff4d4d';
+            desc.innerText = "URGENT: Your current habits leave you completely open to total account takeover or financial loss. Take the 6 security steps immediately.";
+        }
+    }
+
+    // Initialize
+    renderQuestion();
+</script>
+{% endblock %}

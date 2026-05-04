@@ -1,0 +1,544 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Cyber Crime Registry - CyberSafe{% endblock %}
+
+{% block extra_css %}
+<style>
+/* CLOUD BLUE THEME BASE */
+    :root {
+        --deep-navy: #002A5C;
+        --corp-blue: #1A5F9E;
+        --link-blue: #1A7FC1;
+        --cloud-white: #CDE4F5;
+        --slate: #333;
+        --rule: rgba(0, 42, 92, 0.15);
+    }
+    body, main {
+        background: var(--cloud-white) !important;
+    }
+    
+    .hp-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--corp-blue);
+        font-weight: 800;
+        margin-bottom: 20px;
+    }
+    .hp-badge i {
+        font-size: 1.15em;
+    }
+    .hp-h1 {
+        font-family: 'Rajdhani', sans-serif;
+        font-size: clamp(2.8rem, 5.5vw, 4.2rem);
+        font-weight: 700;
+        line-height: 1.08;
+        color: var(--deep-navy);
+        margin-bottom: 22px;
+    }
+    .hp-h1 span {
+        color: var(--link-blue);
+    }
+    
+    /* Crime Cards */
+    .crime-card-hp {
+        background: var(--deep-navy);
+        border: none;
+        border-radius: 20px;
+        padding: 32px;
+        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+        color: #fff;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 4px 20px rgba(0, 42, 92, 0.1);
+    }
+
+    .crime-card-hp:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 40px rgba(0, 42, 92, 0.3);
+        background: #001f44;
+    }
+
+    .crime-type-hp {
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+        color: #fff;
+    }
+
+    .crime-desc-hp {
+        font-size: 0.95rem;
+        line-height: 1.7;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 24px;
+        flex-grow: 1;
+    }
+
+    .btn-search-hp {
+        background: var(--link-blue);
+        color: #fff;
+        border: none;
+        width: 44px;
+        height: 100%;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.25s ease;
+    }
+    .btn-search-hp:hover {
+        background: var(--corp-blue);
+        transform: translateY(-2px);
+    }
+
+    /* Pagination */
+    .pagination-hp .page-link {
+        border: none;
+        background: transparent;
+        color: var(--deep-navy);
+        font-weight: 700;
+        border-radius: 8px;
+        margin: 0 4px;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .pagination-hp .page-item.active .page-link {
+        background: var(--corp-blue);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(26, 95, 158, 0.3);
+    }
+    
+    .severity-pill-hp {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 4px 12px;
+        border-radius: 4px;
+        display: inline-block;
+    }
+
+    .severity-high-hp { background: #ff4d6d !important; color: #fff !important; border: 1px solid #ff4d6d; }
+    .severity-medium-hp { background: #ffbe4d !important; color: #fff !important; border: 1px solid #ffbe4d; }
+    .severity-low-hp { background: #4ade80 !important; color: #fff !important; border: 1px solid #4ade80; }
+    .severity-critical-hp { background: #d92121 !important; color: #fff !important; border: 1px solid #d92121; }
+
+    .btn-learn-more-hp {
+        color: var(--link-blue);
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+    }
+    .btn-learn-more-hp:hover {
+        color: var(--corp-blue);
+        transform: translateX(4px);
+    }
+    
+.search-group {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        background: #fff;
+        padding: 8px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+    }
+
+    .search-group:focus-within {
+        border-color: var(--cyber-blue-border);
+        box-shadow: 0 0 20px rgba(104, 204, 217, 0.1);
+    }
+
+    .search-input-alt {
+        background: transparent;
+        border: none;
+        color: var(--deep-navy);
+        padding: 10px 20px;
+        width: 100%;
+        font-size: 1rem;
+    }
+
+    .search-input-alt:focus {
+        outline: none;
+    }
+
+    .btn-search-cyan {
+        background: var(--cyber-blue);
+        color: var(--bg-void);
+        border: none;
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+    .btn-search-cyan:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 15px var(--cyber-blue);
+    }
+
+    .btn-filter-toggle {
+        background: var(--corp-blue); color:#fff;
+        border: none;
+        color: white;
+        padding: 0 20px;
+        height: 46px;
+        border-radius: 14px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .btn-filter-toggle:hover,
+    .btn-filter-toggle.active {
+        background: var(--deep-navy);
+        color: #fff;
+    }
+
+    /* Expandable Filter Section - Compact Cloud */
+    .filter-expand-section {
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition: all 0.5s var(--ease-out-expo);
+        transform: translateY(-10px);
+    }
+
+    .filter-expand-section.show {
+        max-height: 500px;
+        opacity: 1;
+        transform: translateY(0);
+        margin-top: 1.5rem;
+    }
+
+    .chip-cloud {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        padding: 5px;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .category-filter {
+        cursor: pointer;
+        padding: 6px 14px;
+        border-radius: 100px;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .category-filter:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--deep-navy);
+    }
+
+    .category-filter.active {
+        background: var(--cyber-blue);
+        color: var(--bg-void);
+        
+        box-shadow: 0 0 15px rgba(104, 204, 217, 0.4);
+    }
+
+    /* ALL VECTORS pill as seen in image */
+    .category-filter[onclick*="all"] {
+        border-radius: 10px;
+        padding: 8px 20px;
+        background: var(--cyber-blue);
+        color: var(--bg-void);
+        font-weight: 800;
+        box-shadow: 0 0 20px rgba(104, 204, 217, 0.3);
+    }
+
+    /* Pagination Styling */
+    .pagination-custom {
+        gap: 10px;
+    }
+
+    .pagination-custom .page-link {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-subtle);
+        color: white;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px !important;
+        transition: all 0.3s ease;
+    }
+
+    .pagination-custom .page-item.active .page-link {
+        background: var(--cyber-blue);
+        
+        color: var(--bg-void);
+        box-shadow: var(--shadow-glow-blue);
+    }
+
+    .pagination-custom .page-link:hover:not(.active) {
+        background: rgba(255, 255, 255, 0.08);
+        
+        color: var(--text-primary);
+    }
+
+    /* Divider Title Styling */
+    .divider-title {
+        position: relative;
+        text-align: center;
+        margin: 40px 0;
+    }
+
+    .divider-title h2 {
+        display: inline-block;
+        background: var(--cloud-white);
+        padding: 0 30px;
+        position: relative;
+        z-index: 2;
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: var(--deep-navy);
+    }
+
+    .divider-title::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 100%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--cyber-blue-border), transparent);
+        z-index: 1;
+    }
+
+    /* Dynamic Shift for Filters */
+    #registry-main .container {
+        transition: transform 0.6s var(--ease-out-expo), padding 0.6s ease;
+    }
+
+    #registry-main.filters-active .container {
+        transform: translateY(-80px);
+    }
+
+    #registry-main.filters-active .reveal:first-child {
+        opacity: 0.3;
+        filter: blur(2px);
+        transform: scale(0.95) translateY(-20px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ═══════════ HERO ═══════════ -->
+<!-- ═══════════ MAIN REGISTRY ENGINE ═══════════ -->
+<section id="registry-main" class="py-5 d-flex align-items-center"
+    style="background: var(--cloud-white); min-height: 100vh; scroll-snap-align: start; border-bottom: 1px solid var(--rule);">
+
+    <!-- Hero Header -->
+    <div class="container text-center">
+        <div class="reveal">
+            <span class="hp-badge mb-4"><i class="fas fa-database me-2"></i>Threat Intelligence</span>
+            <h1 class="hp-h1 mb-4">Cyber Crime Registry</h1>
+            <p class="text-secondary lead mx-auto" style="max-width: 600px;">
+                Comprehensive intelligence on digital threat vectors, attack patterns,
+                and defensive counter-measures.
+            </p>
+        </div>
+
+        <div class="mx-auto mt-5 reveal stagger-1" style="max-width: 700px;">
+            <div class="d-flex align-items-center gap-2">
+                <!-- Search Bar -->
+                <div class="search-group flex-grow-1" style="background:#fff; border:1px solid var(--rule); height:56px; padding:6px; border-radius:8px;">
+                    <form method="get" action="" class="w-100 d-flex align-items-center" style="height:100%;">
+                        <input type="text" name="search" class="search-input-alt"
+                            placeholder="Search threat database..." value="{{ request.GET.search }}" style="height:100%; color:var(--deep-navy);">
+                        <button type="submit" class="btn-search-hp" style="height:100%; border-radius:6px;">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+                <!-- Filter Toggle Button -->
+                <button class="btn-filter-toggle" id="filter-trigger" style="height:56px; border-radius:8px;">
+                    <i class="fas fa-sliders-h"></i>
+                    <span>Filters</span>
+                </button>
+            </div>
+
+            <!-- Expandable Chip Cloud -->
+            <div class="filter-expand-section" id="filter-panel" style="background:transparent; border:none; padding-top:20px;">
+                <div class="chip-cloud">
+                    <button class="category-filter active" onclick="filterCrimes('all', this)">All Vectors</button>
+                    {% if categories %}
+                        {% for cat in categories %}
+                        <button class="category-filter" onclick="filterCrimes('{{ cat.0 }}', this)">{{ cat.1 }}</button>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ RESULTS REGISTRY ═══════════ -->
+<section id="results-registry" class="py-5" style="background: var(--cloud-white); min-height: auto;">
+    <div class="container pt-5">
+        <div class="divider-title reveal mb-5 text-center">
+            <h2 style="background: var(--cloud-white); color: var(--deep-navy);">Cyber Crimes</h2>
+        </div>
+        <div class="row g-4 stagger-container reveal">
+
+            {% for crime in page_obj %}
+            <div class="col-md-6 col-lg-4 stagger-child">
+                <div class="crime-card-hp" data-category="{{crime.category}}">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="severity-pill-hp severity-{{crime.severity|lower}}-hp">
+                            {{crime.severity|title}}
+                        </span>
+                        <div class="small opacity-50"><i class="fas fa-tag me-1"></i>{{crime.get_category_display}}</div>
+                    </div>
+                    
+                    <h5 class="crime-type-hp">{{crime.type}}</h5>
+                    <p class="crime-desc-hp">
+                        {{crime.description|safe|truncatechars:140}}
+                    </p>
+                    
+                    <div class="crime-meta-hp">
+                        <div class="small opacity-50">
+                            <i class="fas fa-eye me-1"></i>{{crime.learn_more_clicks|default:"0"}}
+                        </div>
+                        <a href="{% url 'crime_detail' crime.id %}" onclick="incrementClicks('{{crime.id}}')"
+                            class="btn-learn-more-hp">
+                            Details <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-4"></i>
+                <h4 class="text-navy fw-bold">No Threats Found</h4>
+                <p class="text-secondary">Try adjusting your search or category filters.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="d-flex justify-content-center mt-5 reveal">
+            <nav>
+                <ul class="pagination pagination-hp">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for i in page_obj.paginator.page_range %}
+                        {% if page_obj.number == i %}
+                            <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                        {% elif i > page_obj.number|add:'-3' and i < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ i }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}">{{ i }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ═══════════ EMERGENCY FOOTER ═══════════ -->
+<section class="emergency-footer-hp border-top border-secondary border-opacity-25 pt-5 pb-5 mt-5">
+    <div class="container text-center reveal">
+        <div class="mb-4">
+            <i class="fas fa-exclamation-triangle text-danger display-4" style="filter: drop-shadow(0 0 15px rgba(239, 68, 68, 0.4)); opacity: 0.9; font-family: 'Font Awesome 6 Free', 'Font Awesome 5 Free', sans-serif; font-weight: 900;"></i>
+        </div>
+        <h2 class="display-5 fw-bold mb-4" style="font-family: 'Rajdhani', sans-serif; color: var(--deep-navy);">Active Attack? Seek Assistance.</h2>
+        <p class="lead mx-auto mb-5" style="max-width: 800px; color: var(--deep-navy); opacity: 0.8;">
+            If you are currently experiencing a cyber security incident, report it immediately to the 
+            National Cyber Crime Reporting Portal or call the 1930 helpline.
+        </p>
+        <div class="d-flex justify-content-center gap-4 flex-wrap">
+            <a href="https://cybercrime.gov.in" target="_blank" class="btn px-5 py-3 fw-bold" style="border: 2px solid var(--deep-navy); color: var(--deep-navy); border-radius: 8px;">
+                <i class="fas fa-external-link-alt me-2"></i> Cybercrime Portal
+            </a>
+            <a href="tel:1930" class="btn px-5 py-3 fw-bold" style="background: #dc3545; color: white; border: 2px solid #dc3545; border-radius: 8px; box-shadow: 0 4px 15px rgba(220,53,69,0.3);">
+                <i class="fas fa-phone-alt me-2"></i> Emergency 1930
+            </a>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Toggle Filter Panel
+    document.addEventListener('DOMContentLoaded', () => {
+        const trigger = document.getElementById('filter-trigger');
+        const panel = document.getElementById('filter-panel');
+        const mainSection = document.getElementById('registry-main');
+
+        if (trigger && panel) {
+            trigger.addEventListener('click', () => {
+                trigger.classList.toggle('active');
+                panel.classList.toggle('show');
+                if (mainSection) {
+                    mainSection.classList.toggle('filters-active');
+                }
+            });
+        }
+    });
+
+    const originalFilterCrimes = filterCrimes;
+    window.filterCrimes = function (category, btn) {
+        if (typeof originalFilterCrimes === 'function') {
+            originalFilterCrimes(category, btn);
+        }
+        const buttons = document.querySelectorAll('.chip-cloud .category-filter');
+        buttons.forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+    };
+</script>
+{% endblock %}

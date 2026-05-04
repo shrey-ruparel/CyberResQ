@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+
+{% block title %}Customize Bot - CyberSafe Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .config-card {
+        background: rgba(2, 6, 23, 0.8);
+        border: 1px solid rgba(0, 212, 255, 0.15);
+        border-radius: 16px;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .config-header {
+        background: rgba(0, 212, 255, 0.05);
+        border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+        padding: 1.25rem 1.5rem;
+    }
+
+    .form-control,
+    .form-select {
+        background: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid rgba(0, 212, 255, 0.15) !important;
+        color: #fff !important;
+        border-radius: 10px !important;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border-color: var(--cyber-blue, #00d4ff) !important;
+        box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15) !important;
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+    }
+
+    .input-group-text {
+        background: rgba(0, 212, 255, 0.05);
+        border: 1px solid rgba(0, 212, 255, 0.15);
+        border-right: none;
+        color: var(--cyber-blue, #00d4ff);
+    }
+
+    .info-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(197, 160, 89, 0.2);
+        border-radius: 16px;
+        height: 100%;
+    }
+
+    .info-header {
+        background: rgba(197, 160, 89, 0.1);
+        border-bottom: 1px solid rgba(197, 160, 89, 0.2);
+        padding: 1rem 1.5rem;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-icon-wrapper {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        background: rgba(255, 255, 255, 0.05);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-content" style="padding-top: 1.5rem;">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 reveal">
+            <div>
+                <h1 class="h2 fw-bold mb-1" style="font-family: 'Rajdhani', sans-serif; color: #fff;">
+                    <i class="fas fa-sliders-h me-2" style="color: var(--accent-gold, #c5a059);"></i>
+                    Bot Configuration
+                </h1>
+                <p class="text-white-50 mb-0">Fine-tune your AI assistant settings and behavior</p>
+            </div>
+            <a href="{% url 'admin_chatbot' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left me-2"></i>Back to Chatbot
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <!-- AI Configuration Form -->
+            <div class="col-lg-8 reveal">
+                <div class="config-card h-100">
+                    <div class="config-header">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-robot text-primary me-3"></i>
+                            <h5 class="fw-bold mb-0 text-white" style="font-family: 'Rajdhani', sans-serif;">AI
+                                Assistant Settings</h5>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="post">
+                            {% csrf_token %}
+
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <label for="{{ form.gemini_api_key.id_for_label }}"
+                                            class="form-label fw-bold small text-uppercase"
+                                            style="color: var(--cyber-blue, #00d4ff); letter-spacing: 0.5px;">
+                                            <i class="fas fa-key me-2"></i>Gemini API Key
+                                        </label>
+                                        <div class="input-group">
+                                            {{ form.gemini_api_key }}
+                                            <button type="button" class="btn btn-outline-secondary"
+                                                onclick="togglePassword('{{ form.gemini_api_key.id_for_label }}')"
+                                                style="border-color: rgba(0,212,255,0.15);">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                        {% if form.gemini_api_key.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {% for error in form.gemini_api_key.errors %}
+                                            <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                            {% endfor %}
+                                        </div>
+                                        {% endif %}
+                                        <div class="form-text text-white-50 small mt-2">
+                                            <i class="fas fa-info-circle me-1"></i>Get your API key from <a
+                                                href="https://makersuite.google.com/app/apikey" target="_blank"
+                                                class="text-info text-decoration-none">Google AI Studio</a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <label for="{{ form.gemini_model.id_for_label }}"
+                                            class="form-label fw-bold small text-uppercase"
+                                            style="color: var(--cyber-blue, #00d4ff); letter-spacing: 0.5px;">
+                                            <i class="fas fa-brain me-2"></i>AI Model
+                                        </label>
+                                        {{ form.gemini_model }}
+                                        {% if form.gemini_model.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {% for error in form.gemini_model.errors %}
+                                            <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                            {% endfor %}
+                                        </div>
+                                        {% endif %}
+                                        <div class="form-text text-white-50 small mt-2">
+                                            <i class="fas fa-rocket me-1"></i>Select the Gemini model version
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="mb-4">
+                                        <label for="{{ form.system_prompt.id_for_label }}"
+                                            class="form-label fw-bold small text-uppercase"
+                                            style="color: var(--cyber-blue, #00d4ff); letter-spacing: 0.5px;">
+                                            <i class="fas fa-terminal me-2"></i>System Prompt
+                                        </label>
+                                        {{ form.system_prompt }}
+                                        {% if form.system_prompt.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {% for error in form.system_prompt.errors %}
+                                            <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                            {% endfor %}
+                                        </div>
+                                        {% endif %}
+                                        <div class="form-text text-white-50 small mt-2">
+                                            <i class="fas fa-magic me-1"></i>Define the persona and behavioral
+                                            instructions for the chatbot
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div
+                                class="d-flex justify-content-between align-items-center pt-3 border-top border-secondary border-opacity-25">
+                                <a href="{% url 'admin_chatbot' %}" class="btn btn-outline-secondary">
+                                    Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="fas fa-save me-2"></i>Save Configuration
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Configuration Info -->
+            <div class="col-lg-4 reveal">
+                <div class="info-card">
+                    <div class="info-header">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-info-circle text-warning me-3"></i>
+                            <h5 class="fw-bold mb-0 text-white" style="font-family: 'Rajdhani', sans-serif;">System
+                                Status</h5>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="info-item">
+                            <div class="info-icon-wrapper" style="color: var(--cyber-blue, #00d4ff);">
+                                <i class="fas fa-brain fa-lg"></i>
+                            </div>
+                            <div>
+                                <div class="small text-white-50 text-uppercase fw-bold">Active Model</div>
+                                <div class="text-white">{{ config.gemini_model|default:"Not set" }}</div>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon-wrapper" style="color: #4ade80;">
+                                <i class="fas fa-key fa-lg"></i>
+                            </div>
+                            <div>
+                                <div class="small text-white-50 text-uppercase fw-bold">API Key Status</div>
+                                {% if config.gemini_api_key %}
+                                <div class="text-success"><i class="fas fa-check-circle me-1"></i>Configured</div>
+                                {% else %}
+                                <div class="text-danger"><i class="fas fa-times-circle me-1"></i>Missing</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon-wrapper" style="color: var(--accent-gold, #c5a059);">
+                                <i class="fas fa-clock fa-lg"></i>
+                            </div>
+                            <div>
+                                <div class="small text-white-50 text-uppercase fw-bold">Last Updated</div>
+                                <div class="text-white">{{ config.updated_at|date:"M d, Y H:i" }}</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-top border-secondary border-opacity-25">
+                            <a href="https://ai.google.dev/" target="_blank" class="btn btn-outline-light w-100 btn-sm">
+                                <i class="fas fa-external-link-alt me-2"></i>Google AI Documentation
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Toggle password visibility
+    function togglePassword(inputId) {
+        const input = document.getElementById(inputId);
+        const container = input.closest('.input-group');
+        if (!container) return;
+        
+        const button = container.querySelector('button');
+        const icon = button ? button.querySelector('i') : null;
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            if (icon) {
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            }
+        } else {
+            input.type = 'password';
+            if (icon) {
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+    }
+</script>
+{% endblock %}

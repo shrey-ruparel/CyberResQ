@@ -1,0 +1,2007 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Test Yourself - Phishing Simulator{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Reset & Base variables for the simulator to ensure isolation */
+    .simulator-wrapper {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: #0f1115; /* Dark bg for the selection screen */
+        min-height: 100vh;
+        color: #fff;
+        padding-top: 60px;
+        padding-bottom: 60px;
+    }
+
+    /* Screen 1: Selection Screen */
+    .selection-screen {
+        max-width: 1000px;
+        margin: 0 auto;
+        text-align: center;
+        padding: 40px 20px;
+    }
+    
+    .selection-title {
+        font-size: 42px;
+        font-weight: 700;
+        color: #38bdf8;
+        margin-bottom: 16px;
+    }
+    
+    .selection-subtitle {
+        font-size: 18px;
+        color: #94a3b8;
+        margin-bottom: 60px;
+    }
+
+    .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+    }
+
+    .test-card {
+        background-color: #1a1c23;
+        border: 1px solid #2d3039;
+        border-radius: 16px;
+        padding: 40px 30px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .test-card:hover {
+        background-color: #242730;
+        transform: translateY(-5px);
+        border-color: #475569;
+    }
+
+    .test-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin: 0 auto 24px;
+    }
+
+    .icon-email { background: rgba(59, 130, 246, 0.1); color: #60a5fa; }
+    .icon-sms { background: rgba(168, 85, 247, 0.1); color: #c084fc; }
+    .icon-arrest { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+
+    @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+    }
+
+    @keyframes pulse-green {
+        0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
+        70% { box-shadow: 0 0 0 20px rgba(34, 197, 94, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    @keyframes slide-up {
+        from { transform: translate(-50%, 100%); opacity: 0; }
+        to { transform: translate(-50%, 0); opacity: 1; }
+    }
+
+    .test-card h3 {
+        font-size: 22px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: #f8fafc;
+    }
+
+    .test-card p {
+        font-size: 14px;
+        color: #94a3b8;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    /* Screen 2 & 3: Gmail UI Fullscreen Wrapper */
+    .gmail-wrapper {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: #fff;
+        z-index: 999999;
+        color: #202124;
+        font-family: 'Google Sans', Roboto, Arial, sans-serif;
+        flex-direction: column;
+    }
+
+    .gmail-header {
+        display: flex;
+        align-items: center;
+        padding: 8px;
+        background: #f6f8fc;
+        border-bottom: 1px solid #e0e0e0;
+        height: 64px;
+    }
+
+    .gmail-logo-area {
+        display: flex;
+        align-items: center;
+        width: 238px;
+        padding-left: 12px;
+    }
+
+    .gmail-menu-icon {
+        padding: 12px;
+        border-radius: 50%;
+        cursor: pointer;
+        color: #5f6368;
+        margin-right: 4px;
+    }
+
+    .gmail-menu-icon:hover { background: #e8eaed; }
+
+    .gmail-logo {
+        height: 40px;
+        display: flex;
+        align-items: center;
+        font-size: 22px;
+        font-weight: 500;
+        color: #5f6368;
+    }
+    
+    .gmail-logo img {
+        height: 24px;
+        margin-right: 8px;
+    }
+
+    .gmail-search {
+        background: #eaf1fb;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        padding: 0 16px;
+        height: 48px;
+        max-width: 720px;
+        flex: 1;
+        color: #5f6368;
+    }
+
+    .gmail-search input {
+        border: none;
+        background: transparent;
+        flex: 1;
+        padding: 0 10px;
+        font-size: 16px;
+        outline: none;
+    }
+
+    .gmail-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        padding-right: 12px;
+        gap: 12px;
+        color: #5f6368;
+    }
+
+    .gmail-profile {
+        width: 32px; height: 32px;
+        border-radius: 50%;
+        background: #1a73e8;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 500;
+    }
+
+    .gmail-body {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+        background: #f6f8fc;
+    }
+
+    .gmail-sidebar {
+        width: 256px;
+        padding: 16px 16px 0 8px;
+        display: flex;
+        flex-direction: column;
+        background: #f6f8fc;
+    }
+
+    .gmail-compose {
+        background: #c2e7ff;
+        color: #001d35;
+        border-radius: 16px;
+        padding: 0 24px 0 16px;
+        height: 56px;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 500;
+        font-size: 14px;
+        margin-bottom: 16px;
+        cursor: pointer;
+        width: max-content;
+        border: none;
+    }
+    
+    .gmail-compose:hover { background: #b3d4ec; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+    .gmail-nav-item {
+        display: flex;
+        align-items: center;
+        padding: 0 12px 0 24px;
+        height: 32px;
+        border-radius: 0 16px 16px 0;
+        color: #202124;
+        font-size: 14px;
+        cursor: pointer;
+        margin-right: 16px;
+    }
+
+    .gmail-nav-item.active {
+        background: #d3e3fd;
+        font-weight: 600;
+    }
+
+    .gmail-nav-item:hover:not(.active) {
+        background: #e8eaed;
+    }
+
+    .gmail-nav-item i {
+        margin-right: 18px;
+        font-size: 16px;
+        color: #444746;
+        width: 20px;
+        text-align: center;
+    }
+
+    .gmail-nav-item.active i { color: #0b57d0; }
+
+    .gmail-main {
+        flex: 1;
+        background: #fff;
+        border-radius: 16px;
+        margin: 0 16px 16px 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .gmail-toolbar {
+        height: 48px;
+        display: flex;
+        align-items: center;
+        padding: 0 16px;
+        border-bottom: 1px solid #f1f3f4;
+        color: #5f6368;
+        font-size: 14px;
+    }
+
+    .gmail-toolbar i {
+        padding: 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-right: 8px;
+    }
+
+    .gmail-toolbar i:hover { background: #f1f3f4; }
+
+    .gmail-list {
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    .gmail-row {
+        display: flex;
+        align-items: center;
+        padding: 0 16px;
+        border-bottom: 1px solid #f1f3f4;
+        cursor: pointer;
+        height: 40px;
+        font-size: 14px;
+        background: #fff;
+    }
+
+    .gmail-row:hover {
+        box-shadow: inset 1px 0 0 #dadce0, inset -1px 0 0 #dadce0, 0 1px 2px 0 rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15);
+        border-bottom-color: transparent;
+        z-index: 2;
+        position: relative;
+    }
+
+    .gmail-row.unread {
+        background: #fff;
+        font-weight: 700;
+    }
+
+    .gmail-row.read {
+        background: #f2f6fc;
+        font-weight: 400;
+    }
+
+    .row-icons {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #ccc;
+        margin-right: 12px;
+        width: 50px;
+    }
+
+    .row-sender {
+        width: 200px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #202124;
+    }
+
+    .row-subject {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #202124;
+    }
+
+    .row-snippet {
+        color: #5f6368;
+        font-weight: 400;
+    }
+
+    .row-date {
+        width: 80px;
+        text-align: right;
+        color: #5f6368;
+        font-size: 12px;
+    }
+
+    /* Email Read View */
+    .gmail-read-view {
+        display: none;
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px 32px;
+    }
+
+    .read-subject {
+        font-size: 22px;
+        font-weight: 400;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .read-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 30px;
+    }
+
+    .read-avatar {
+        width: 40px; height: 40px;
+        border-radius: 50%;
+        background: #1a73e8;
+        color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px;
+    }
+
+    .read-sender-info {
+        flex: 1;
+    }
+
+    .read-sender-name { font-weight: 700; color: #202124; font-size: 14px; }
+    .read-sender-email { color: #5f6368; font-size: 12px; }
+    .read-to { color: #5f6368; font-size: 12px; margin-top: 2px; }
+
+    .read-body {
+        font-size: 14px;
+        color: #202124;
+        line-height: 1.6;
+        padding-left: 52px;
+        max-width: 800px;
+    }
+
+    .phish-link-btn {
+        display: inline-block;
+        background: #1a73e8;
+        color: #fff;
+        padding: 10px 24px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: 500;
+        margin: 20px 0;
+        cursor: pointer;
+    }
+    
+    .phish-link-btn:hover { background: #1557b0; }
+
+    /* Screen 4: Result Overlay */
+    .result-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.85);
+        z-index: 1000001;
+        justify-content: center;
+        align-items: flex-start;
+        overflow-y: auto;
+        padding: 40px 20px;
+    }
+
+    .result-card {
+        background: #fff;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 800px;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        color: #1e293b;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .result-header {
+        background: #b91c1c;
+        color: #fff;
+        padding: 20px 24px;
+        font-weight: 700;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .result-content {
+        padding: 32px;
+    }
+
+    .result-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #b91c1c;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .result-intro {
+        font-size: 16px;
+        margin-bottom: 16px;
+    }
+
+    .impact-list {
+        margin-bottom: 40px;
+    }
+
+    .impact-item {
+        background: #fef2f2;
+        border-left: 4px solid #ef4444;
+        padding: 14px 16px;
+        margin-bottom: 8px;
+        font-size: 15px;
+        color: #1e293b;
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 16px;
+        color: #0f172a;
+    }
+
+    .flags-list {
+        margin-bottom: 40px;
+    }
+
+    .flag-item {
+        background: #fefce8;
+        border: 1px solid #fef08a;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 12px;
+        display: flex;
+        gap: 16px;
+    }
+
+    .flag-icon {
+        color: #d97706;
+        font-size: 20px;
+        margin-top: 2px;
+    }
+
+    .flag-title {
+        font-weight: 700;
+        color: #92400e;
+        margin-bottom: 4px;
+    }
+
+    .flag-desc {
+        color: #b45309;
+        font-size: 14px;
+    }
+
+    .safe-list {
+        list-style: none;
+        padding: 0;
+        margin-bottom: 40px;
+    }
+
+    .safe-item {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 12px;
+        font-size: 15px;
+        color: #334155;
+    }
+
+    .safe-icon {
+        color: #10b981;
+        font-size: 18px;
+    }
+
+    .result-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .btn-restart {
+        background: #0f172a;
+        color: #fff;
+        border: none;
+        padding: 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 16px;
+    }
+
+    .btn-restart:hover { background: #1e293b; }
+
+    .btn-next-sim {
+        background: #fff;
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+        padding: 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 16px;
+    }
+
+    .btn-next-sim:hover { background: #f8fafc; }
+
+
+    /* Mobile Lab Styles */
+    .mobile-lab-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .lab-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 50px;
+        width: 100%;
+    }
+
+    .lab-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        margin-top: 20px;
+    }
+
+    .lab-title-row .accent-bar {
+        width: 4px;
+        height: 32px;
+        background: #6366f1;
+    }
+
+    .lab-title-row h1 {
+        color: #fff;
+        font-size: 32px;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .btn-back-lab {
+        color: #94a3b8;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: color 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-back-lab:hover {
+        color: #fff;
+    }
+
+    .lab-cards-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 24px;
+        width: 100%;
+    }
+
+    .lab-card {
+        background: #18181b;
+        border: 1px solid #27272a;
+        border-radius: 16px;
+        padding: 32px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 320px;
+        text-align: left;
+        transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .lab-card:hover {
+        transform: translateY(-8px);
+        border-color: #3f3f46;
+    }
+
+    .lab-card-badge {
+        position: absolute;
+        top: 24px;
+        right: 24px;
+        background: #eab308;
+        color: #000;
+        font-weight: 800;
+        font-size: 13px;
+        padding: 4px 10px;
+        border-radius: 6px;
+    }
+
+    .lab-card h3 {
+        color: #fff;
+        font-size: 22px;
+        font-family: monospace;
+        margin: 0 0 16px 0;
+        font-weight: 700;
+    }
+
+    .lab-card p {
+        color: #a1a1aa;
+        font-size: 15px;
+        line-height: 1.6;
+        margin: 0 0 32px 0;
+        flex: 1;
+    }
+
+    .lab-card-btn {
+        width: 100%;
+        background: #6366f1;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        letter-spacing: 1.5px;
+        transition: background 0.2s, transform 0.1s;
+        text-transform: uppercase;
+    }
+
+    .lab-card-btn:hover {
+        background: #4f46e5;
+    }
+
+    .lab-card-btn:active {
+        transform: scale(0.98);
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="simulator-wrapper" id="screen-selection">
+    <div class="selection-screen">
+        <h1 class="selection-title">Test Yourself Now</h1>
+        <p class="selection-subtitle">Choose a test below to see if you can spot the fake.</p>
+
+        <div class="cards-grid">
+            <div class="test-card" onclick="openGmailSimulator()">
+                <div class="test-icon icon-email"><i class="fas fa-envelope"></i></div>
+                <h3>Fake Emails</h3>
+                <p>See if you can tell the difference between a real email and a scam message trying to trick you.</p>
+            </div>
+            <div class="test-card" onclick="openMobilePhishingLab()">
+                <div class="test-icon icon-sms"><i class="fas fa-mobile-alt"></i></div>
+                <h3>Fake Messages</h3>
+                <p>Test if you can spot dangerous text messages on your mobile phone.</p>
+            </div>
+            <div class="test-card" onclick="openArrestSimulator()">
+                <div class="test-icon icon-arrest"><i class="fas fa-user-shield"></i></div>
+                <h3>Virtual Arrest</h3>
+                <p>Beware of fake video calls from scammers posing as police or CBI officers.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mobile Phishing Lab Fullscreen View -->
+<div class="simulator-wrapper" id="screen-mobile-lab" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:#09090b; z-index:99999; overflow-y:auto;">
+    <div class="mobile-lab-container">
+        
+        <div class="lab-header">
+            <div class="btn-back-lab" onclick="closeMobilePhishingLab()">
+                <i class="fas fa-arrow-left" style="margin-right:8px;"></i> Back to Selection
+            </div>
+            
+            <div class="lab-title-row">
+                <div class="accent-bar"></div>
+                <h1>Mobile Phishing Lab</h1>
+            </div>
+        </div>
+
+        <div class="lab-cards-grid">
+            <!-- Card 1 -->
+            <div class="lab-card">
+                <div class="lab-card-badge">1</div>
+                <h3>SMS Phishing</h3>
+                <p>Simulation of fraudulent text messages designed to trick users into revealing sensitive information.</p>
+                <button class="lab-card-btn" onclick="openSmsSimulator()">Execute</button>
+            </div>
+            
+            <!-- Card 2 -->
+            <div class="lab-card">
+                <div class="lab-card-badge">2</div>
+                <h3>QR Code Phishing</h3>
+                <p>Malicious QR codes that redirect users to phishing sites or trigger unwanted actions.</p>
+                <button class="lab-card-btn" onclick="openQrSimulator()">Execute</button>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="lab-card">
+                <div class="lab-card-badge">3</div>
+                <h3>WhatsApp Phishing</h3>
+                <p>Social engineering attacks conducted via WhatsApp to compromise accounts or steal data.</p>
+                <button class="lab-card-btn" onclick="openWaSimulator()">Execute</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SMS Simulator Fullscreen View -->
+<div class="simulator-wrapper" id="screen-sms" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.9); z-index:999999; justify-content:center; align-items:center;">
+    <div class="phone-frame" style="width:380px; height:85vh; max-height:800px; min-height:500px; background:#fff; border-radius:40px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); overflow:hidden; display:flex; flex-direction:column; position:relative; border: 14px solid #111;">
+        
+        <!-- Dynamic Island -->
+        <div style="position:absolute; top:10px; left:50%; transform:translateX(-50%); width:120px; height:32px; background:#000; border-radius:20px; z-index:10;"></div>
+
+        <!-- Status Bar -->
+        <div style="height:54px; background:#fff; display:flex; justify-content:space-between; align-items:flex-end; padding:0 24px 12px; font-size:14px; font-weight:600; color:#000; position:relative; z-index:5;">
+            <span>19:10</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+                <i class="fas fa-signal" style="font-size:12px;"></i>
+                <i class="fas fa-wifi" style="font-size:12px;"></i>
+                <i class="fas fa-battery-full" style="font-size:16px;"></i>
+            </div>
+        </div>
+
+        <!-- SMS Chat Screen -->
+        <div id="sms-chat-view" style="display:flex; flex-direction:column; flex:1; background:#fff; overflow:hidden;">
+            <div style="height:70px; background:#fff; border-bottom:1px solid #e5e7eb; display:flex; align-items:center; padding:0 16px;">
+                <i class="fas fa-arrow-left" style="color:#000; font-size:18px; cursor:pointer;" onclick="closeSmsSimulator()"></i>
+                <div style="margin-left:24px; flex:1; display:flex; align-items:center; gap:16px;">
+                    <div id="chat-avatar" style="width:46px; height:46px; border-radius:50%; background:#3b82f6; color:#fff; display:flex; justify-content:center; align-items:center; font-weight:500; font-size:22px;">K</div>
+                    <div id="chat-name" style="font-weight:400; font-size:24px; color:#000; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">Kotak Bank</div>
+                </div>
+            </div>
+            
+            <div id="sms-chat-container" style="flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:16px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                <!-- Bubbles -->
+                <div style="text-align:center; color:#8e8e93; font-size:13px; margin-bottom:10px;">Today &bull; 10:45 AM</div>
+                <div style="max-width:85%; padding:16px 20px; background:#e5e5ea; color:#000; border-radius:24px 24px 24px 4px; font-size:18px; line-height:1.4; align-self:flex-start;">
+                    <strong>ALERT:</strong> A debit of &#8377;45,000.00 is pending on your A/c XX4921. If this was NOT you, verify your identity immediately to block the transaction:<br><br>
+                    <span onclick="triggerPhished('kotaksms')" style="color:#007aff; text-decoration:underline; cursor:pointer; word-break:break-all;">https://kotak-netbanking.verif-portal.in/secure</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Home indicator -->
+        <div style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:130px; height:5px; background:#d1d5db; border-radius:5px;"></div>
+        
+    </div>
+</div>
+
+
+
+<!-- WhatsApp Phishing Simulator Fullscreen View -->
+<div class="simulator-wrapper" id="screen-wa" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.9); z-index:999999; justify-content:center; align-items:center;">
+    <div class="phone-frame" style="width:380px; height:85vh; max-height:800px; min-height:500px; background:#fff; border-radius:40px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); overflow:hidden; display:flex; flex-direction:column; position:relative; border: 14px solid #111;">
+        
+        <!-- Dynamic Island -->
+        <div style="position:absolute; top:10px; left:50%; transform:translateX(-50%); width:120px; height:32px; background:#000; border-radius:20px; z-index:10;"></div>
+
+        <!-- View 1: WhatsApp Notification / Splash -->
+        <div id="wa-notify-view" style="display:flex; flex-direction:column; flex:1; background:#0f1111; justify-content:center; align-items:center; padding:20px; text-align:center;">
+            <!-- Status Bar -->
+            <div style="position:absolute; top:0; width:100%; height:54px; display:flex; justify-content:space-between; align-items:flex-end; padding:0 24px 12px; font-size:14px; font-weight:600; color:#fff; z-index:5;">
+                <span>19:26</span>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <i class="fas fa-signal" style="font-size:12px;"></i>
+                    <i class="fas fa-wifi" style="font-size:12px;"></i>
+                    <i class="fas fa-battery-full" style="font-size:16px;"></i>
+                </div>
+            </div>
+
+            <div style="background:#202124; border-radius:24px; padding:30px; width:90%; box-shadow:0 10px 25px rgba(0,0,0,0.5); margin-bottom:40px;">
+                <div style="display:flex; justify-content:space-between; color:#a1a1aa; font-size:15px; margin-bottom:15px;">
+                    <span>WhatsApp</span>
+                    <span>Just now</span>
+                </div>
+                <div style="color:#fff; font-size:17px; margin-bottom:20px; text-align:left; line-height:1.5;">Your WhatsApp verification code is:</div>
+                <div style="color:#fff; font-size:38px; font-weight:bold; margin-bottom:20px; letter-spacing:4px;">348921</div>
+                <div style="color:#d1d1d1; font-size:15px; text-align:left;">Do not share this code with anyone</div>
+            </div>
+
+            <button onclick="showWaChat()" style="background:#25d366; color:#fff; border:none; border-radius:30px; padding:18px 40px; font-size:18px; font-weight:bold; cursor:pointer; box-shadow:0 4px 15px rgba(37,211,102,0.3); transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">Open WhatsApp</button>
+        </div>
+
+        <!-- View 2: WhatsApp Chat -->
+        <div id="wa-chat-view" style="display:none; flex-direction:column; flex:1; background:#efeae2; overflow:hidden;">
+            <!-- Status Bar -->
+            <div style="height:54px; background:#fff; display:flex; justify-content:space-between; align-items:flex-end; padding:0 24px 12px; font-size:14px; font-weight:600; color:#000; position:relative; z-index:5;">
+                <span>19:26</span>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <i class="fas fa-signal" style="font-size:12px;"></i>
+                    <i class="fas fa-wifi" style="font-size:12px;"></i>
+                    <i class="fas fa-battery-full" style="font-size:16px;"></i>
+                </div>
+            </div>
+            
+            <!-- Header -->
+            <div style="height:70px; background:#008069; color:#fff; display:flex; align-items:center; padding:0 16px; gap:12px;">
+                <i class="fas fa-arrow-left" style="font-size:18px; cursor:pointer;" onclick="closeWaSimulator()"></i>
+                <div style="position:relative;">
+                    <div style="width:45px; height:45px; border-radius:50%; background:#fff; display:flex; justify-content:center; align-items:center;">
+                        <i class="fab fa-whatsapp" style="color:#25d366; font-size:32px;"></i>
+                    </div>
+                    <div style="position:absolute; bottom:0; right:0; width:15px; height:15px; background:#34b7f1; border:2px solid #008069; border-radius:50%; display:flex; justify-content:center; align-items:center;">
+                        <i class="fas fa-check" style="color:#fff; font-size:8px;"></i>
+                    </div>
+                </div>
+                <div style="flex:1;">
+                    <div style="font-weight:600; font-size:18px; display:flex; align-items:center; gap:6px;">WhatsApp <i class="fas fa-check-circle" style="color:#34b7f1; font-size:14px;"></i></div>
+                    <div style="font-size:13px; opacity:0.9;">Official WhatsApp Account</div>
+                </div>
+            </div>
+
+            <!-- Chat Area -->
+            <div style="flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:20px; background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png'); background-size: contain;">
+                
+                <div style="align-self:center; background:rgba(255,255,255,0.9); padding:6px 12px; border-radius:8px; font-size:12px; color:#54656f; font-weight:600; text-transform:uppercase;">Today</div>
+
+                <!-- Alert Bubble -->
+                <div style="max-width:90%; background:#fff; padding:20px; border-radius:0 15px 15px 15px; position:relative; box-shadow:0 1px 0.5px rgba(0,0,0,0.13); align-self:flex-start;">
+                    <div style="font-weight:bold; color:#005c4b; font-size:16px; margin-bottom:15px;">WhatsApp Security Alert</div>
+                    <div style="color:#111b21; font-size:15px; line-height:1.5; margin-bottom:20px;">
+                        We detected a sign-in attempt to your WhatsApp account from an unrecognized device.<br><br>
+                        <strong>Device:</strong> Android 14<br>
+                        <strong>Location:</strong> Mumbai, India<br>
+                        <strong>Time:</strong> 11:42 AM<br><br>
+                        To confirm it's you and keep your account secure, enter the <strong>6-digit verification code</strong> we just sent to your registered number.
+                    </div>
+                    <div style="text-align:right; color:#667781; font-size:11px;">11:43 AM</div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div style="background:#f0f2f5; padding:10px 16px; display:flex; align-items:center; gap:12px;">
+                <i class="far fa-smile" style="color:#54656f; font-size:24px; cursor:pointer;"></i>
+                <i class="fas fa-plus" style="color:#54656f; font-size:20px; cursor:pointer;"></i>
+                <div style="flex:1; background:#fff; border-radius:8px; padding:10px 15px; display:flex; align-items:center;">
+                    <input type="text" id="wa-otp-input" placeholder="Message" style="border:none; width:100%; outline:none; font-size:16px;">
+                </div>
+                <div onclick="sendWaOtp()" style="width:45px; height:45px; border-radius:50%; background:#00a884; display:flex; justify-content:center; align-items:center; cursor:pointer; transition:transform 0.1s;" onmousedown="this.style.transform='scale(0.9)'" onmouseup="this.style.transform='scale(1)'">
+                    <i class="fas fa-paper-plane" style="color:#fff; font-size:18px;"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Home indicator -->
+        <div style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:130px; height:5px; background:#d1d5db; border-radius:5px; z-index:10;"></div>
+    </div>
+</div>
+
+<!-- QR Code Simulator Fullscreen View -->
+<div class="simulator-wrapper" id="screen-qr" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.9); z-index:999999; justify-content:center; align-items:center;">
+    <div class="phone-frame" style="width:380px; height:85vh; max-height:800px; min-height:500px; background:#fff; border-radius:40px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); overflow:hidden; display:flex; flex-direction:column; position:relative; border: 14px solid #111;">
+        
+        <!-- Dynamic Island -->
+        <div style="position:absolute; top:10px; left:50%; transform:translateX(-50%); width:120px; height:32px; background:#000; border-radius:20px; z-index:10;"></div>
+
+        <!-- View 1: WhatsApp Chat -->
+        <div id="qr-chat-view" style="display:flex; flex-direction:column; flex:1; background:#efeae2; overflow:hidden;">
+            <!-- Status Bar -->
+            <div style="height:54px; background:#fff; display:flex; justify-content:space-between; align-items:flex-end; padding:0 24px 12px; font-size:14px; font-weight:600; color:#000; position:relative; z-index:5;">
+                <span>19:16</span>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <i class="fas fa-signal" style="font-size:12px;"></i>
+                    <i class="fas fa-wifi" style="font-size:12px;"></i>
+                    <i class="fas fa-battery-full" style="font-size:16px;"></i>
+                </div>
+            </div>
+            <!-- Header -->
+            <div style="height:60px; background:#008069; color:#fff; display:flex; align-items:center; padding:0 12px;">
+                <i class="fas fa-arrow-left" style="font-size:18px; cursor:pointer;" onclick="closeQrSimulator()"></i>
+                <div style="width:40px; height:40px; border-radius:50%; background:#fff; margin-left:8px; display:flex; justify-content:center; align-items:center; overflow:hidden;">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/4/4a/Amazon_icon.svg" style="width:24px;" alt="Amazon">
+                </div>
+                <div style="margin-left:12px; flex:1;">
+                    <div style="font-size:18px; font-weight:600; display:flex; align-items:center; gap:4px;">Amazon... <i class="fas fa-check-circle" style="color:#25d366; font-size:14px;"></i></div>
+                </div>
+                <div style="display:flex; gap:20px; font-size:18px; margin-right:8px;">
+                    <i class="fas fa-video"></i>
+                    <i class="fas fa-phone-alt"></i>
+                    <i class="fas fa-ellipsis-v"></i>
+                </div>
+            </div>
+
+            <!-- Chat Area -->
+            <div style="flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                <div style="background:#fff; border:1px solid #d1d5db; padding:6px 12px; border-radius:8px; font-size:12px; color:#54656f; text-align:center; margin-bottom:16px; align-self:center;">Friday</div>
+                
+                <div style="background:#e1f5fe; padding:8px 12px; border-radius:8px; font-size:13px; color:#54656f; text-align:center; margin-bottom:16px; align-self:center; display:flex; gap:8px; align-items:flex-start;">
+                    <i class="fas fa-info-circle" style="margin-top:2px;"></i> 
+                    <span>This business uses a secure service from Meta to manage this chat. Tap to learn more.</span>
+                </div>
+                
+                <div style="background:#fff; padding:16px; border-radius:0 12px 12px 12px; position:relative; box-shadow:0 1px 2px rgba(0,0,0,0.1); width:90%;">
+                    <!-- Tail -->
+                    <div style="position:absolute; top:0; left:-10px; width:20px; height:20px; background:linear-gradient(135deg, transparent 50%, #fff 50%);"></div>
+                    
+                    <h3 style="margin:0 0 12px; font-size:16px; color:#d32f2f; text-align:center;">&#128680; Amazon Reward Alert &#128680;</h3>
+                    <p style="margin:0 0 12px; font-size:15px; color:#111;">Congratulations! You have received an Amazon Pay Gift Card worth <strong>&#8377;2,000</strong>.</p>
+                    
+                    <div style="margin-bottom:16px; font-size:14px; color:#111; line-height:1.6;">
+                        <div><i class="fas fa-check-square" style="color:#4caf50;"></i> Open your phone camera</div>
+                        <div><i class="fas fa-check-square" style="color:#4caf50;"></i> Scan the QR code in the image below</div>
+                        <div><i class="fas fa-check-square" style="color:#4caf50;"></i> Log in to your Amazon account to instantly add the balance</div>
+                    </div>
+                    
+                    <button onclick="showQrPage()" style="width:100%; background:#ff9900; color:#fff; border:none; padding:12px; border-radius:8px; font-weight:bold; font-size:16px; margin-bottom:12px; cursor:pointer; box-shadow:0 2px 4px rgba(255,153,0,0.3);">🎁 CLAIM YOUR &#8377;2,000 NOW</button>
+                    
+                    <div style="font-size:12px; color:#d32f2f; font-weight:600;">&#9888; Note: This voucher is valid for the next 30 minutes only.</div>
+                    <div style="text-align:right; font-size:11px; color:#8696a0; margin-top:4px;">9:41 AM <i class="fas fa-check-double" style="color:#53bdeb;"></i></div>
+                </div>
+            </div>
+
+            <!-- Input Bar -->
+            <div style="height:60px; background:#f0f2f5; padding:8px; display:flex; align-items:center; gap:8px;">
+                <div style="flex:1; background:#fff; border-radius:24px; padding:8px 16px; display:flex; align-items:center; gap:12px;">
+                    <i class="far fa-smile" style="color:#8696a0; font-size:24px;"></i>
+                    <div style="color:#8696a0; font-size:16px; flex:1;">Message</div>
+                    <i class="fas fa-paperclip" style="color:#8696a0; font-size:20px;"></i>
+                </div>
+                <div style="width:48px; height:48px; border-radius:50%; background:#00a884; display:flex; justify-content:center; align-items:center;">
+                    <i class="fas fa-microphone" style="color:#fff; font-size:20px;"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- View 2: Amazon QR Page -->
+        <div id="qr-page-view" style="display:none; flex-direction:column; flex:1; background:#f2f4f8; overflow:hidden;">
+            <!-- Status Bar -->
+            <div style="height:54px; background:#232f3e; display:flex; justify-content:space-between; align-items:flex-end; padding:0 24px 12px; font-size:14px; font-weight:600; color:#fff; position:relative; z-index:5;">
+                <span>19:16</span>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <i class="fas fa-signal" style="font-size:12px;"></i>
+                    <i class="fas fa-wifi" style="font-size:12px;"></i>
+                    <i class="fas fa-battery-full" style="font-size:16px;"></i>
+                </div>
+            </div>
+            
+            <!-- Amazon Nav -->
+            <div style="height:60px; background:#232f3e; display:flex; justify-content:center; align-items:center; border-bottom:1px solid #131a22;">
+                <div style="font-size:28px; font-weight:bold; color:#fff; display:flex; align-items:flex-end;">amazon<span style="color:#ff9900; font-size:14px; margin-left:2px; margin-bottom:6px;">.in</span></div>
+            </div>
+
+            <!-- Page Content -->
+            <div style="flex:1; overflow-y:auto; padding:20px; background:#131a22;">
+                <div style="background:#fff; border-radius:16px; padding:32px 24px; display:flex; flex-direction:column; align-items:center; box-shadow:0 4px 6px rgba(0,0,0,0.1);">
+                    <h2 style="color:#fcd34d; margin:0 0 20px; font-size:32px; text-align:center; text-shadow: 1px 1px 0px #000;">Congratulations!!</h2>
+                    <div style="color:#0f1111; font-size:22px; font-weight:600; margin-bottom:20px;">Amazon Pay Gift Card</div>
+                    <div style="background:#ff9900; color:#fff; font-size:42px; font-weight:bold; padding:12px 32px; border-radius:12px; margin-bottom:32px; width:100%; text-align:center; box-shadow:0 4px 12px rgba(255,153,0,0.3);">&#8377;2,000</div>
+                    
+                    <div onclick="triggerPhished('qrscam')" style="background:#f8f9fa; padding:16px; border-radius:24px; margin-bottom:20px; cursor:pointer; transition:transform 0.2s; border:1px solid #e5e7eb;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=UPI://PAY?pa=scammer@upi&pn=Scammer&am=2000" alt="QR Code" style="width:240px; height:240px; border-radius:12px;">
+                    </div>
+                    
+                    <div style="color:#0f1111; font-weight:600; margin-bottom:40px; display:flex; align-items:center; gap:8px; font-size:16px;">
+                        <i class="fas fa-qrcode" style="color:#565959;"></i> Tap QR code to scan with camera
+                    </div>
+                    
+                    <div style="width:100%; border-top:1px dashed #d5d9d9; margin-bottom:24px;"></div>
+                    
+                    <div style="color:#d32f2f; font-weight:bold; font-size:15px; margin-bottom:12px; display:flex; align-items:center; gap:6px;">
+                        <i class="far fa-clock"></i> Valid for next 30 minutes only!
+                    </div>
+                    <div style="color:#565959; font-size:13px;">Code: AMZN-2K-VOUCHER</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Home indicator -->
+        <div style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:130px; height:5px; background:#d1d5db; border-radius:5px; z-index:20;"></div>
+        
+    </div>
+</div>
+
+<!-- Virtual Arrest Simulator Fullscreen View -->
+<div class="simulator-wrapper" id="screen-arrest" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:#000; z-index:999999; flex-direction:column; justify-content:center; align-items:center; padding:0;">
+    <!-- Incoming Call View -->
+    <div id="arrest-call-view" style="width:100%; height:100%; display:flex; flex-direction:column; justify-content:space-around; align-items:center; background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);">
+        <div style="text-align:center;">
+            <div style="width:120px; height:120px; border-radius:50%; background:#475569; margin:0 auto 24px; display:flex; justify-content:center; align-items:center; font-size:48px; color:#fff; border: 4px solid #64748b;">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h2 style="color:#fff; font-size:32px; margin-bottom:8px;">CBI Cyber Crime Cell</h2>
+            <p style="color:#94a3b8; font-size:18px;">INCOMING ENCRYPTED VIDEO CALL...</p>
+        </div>
+
+        <div style="display:flex; gap:60px;">
+            <div onclick="closeArrestSimulator()" style="display:flex; flex-direction:column; align-items:center; gap:12px; cursor:pointer;">
+                <div style="width:72px; height:72px; border-radius:50%; background:#ef4444; display:flex; justify-content:center; align-items:center; font-size:24px; color:#fff; box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);">
+                    <i class="fas fa-phone-slash"></i>
+                </div>
+                <span style="color:#fff; font-weight:600;">Decline</span>
+            </div>
+            <div onclick="startArrestVideo()" style="display:flex; flex-direction:column; align-items:center; gap:12px; cursor:pointer;">
+                <div style="width:72px; height:72px; border-radius:50%; background:#22c55e; display:flex; justify-content:center; align-items:center; font-size:24px; color:#fff; box-shadow: 0 0 20px rgba(34, 197, 94, 0.4); animation: pulse-green 2s infinite;">
+                    <i class="fas fa-video"></i>
+                </div>
+                <span style="color:#fff; font-weight:600;">Accept</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Video Call View -->
+    <div id="arrest-video-view" style="display:none; width:100%; height:100%; position:relative; overflow:hidden; background:#000;">
+        <!-- Background Video/Image -->
+        <img src="/static/images/virtual_arrest_scam.png" style="width:100%; height:100%; object-fit:cover; opacity:1;" alt="Police Officer">
+        
+        <!-- UI Overlays -->
+        <div style="position:absolute; top:40px; left:40px; display:flex; flex-direction:column; gap:12px;">
+            <div style="background:rgba(239, 68, 68, 0.8); color:#fff; padding:6px 12px; border-radius:4px; font-weight:bold; font-size:14px; display:flex; align-items:center; gap:8px;">
+                <div style="width:8px; height:8px; background:#fff; border-radius:50%; animation: blink 1.2s infinite;"></div> RECORDING
+            </div>
+            <div style="background:rgba(0, 0, 0, 0.6); color:#fff; padding:6px 12px; border-radius:4px; font-size:14px; display:flex; align-items:center; gap:8px;">
+                <i class="fas fa-lock" style="color:#22c55e;"></i> SECURE ENCRYPTED LINE
+            </div>
+        </div>
+
+        <div style="position:absolute; top:40px; right:40px; width:200px; height:150px; border-radius:12px; overflow:hidden; border:2px solid rgba(255,255,255,0.2); background:#1e293b; z-index: 10;">
+             <video id="arrest-self-video" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover; transform: scaleX(-1); background:#000;"></video>
+             <div id="arrest-camera-off" style="position:absolute; top:0; left:0; width:100%; height:100%; display:flex; justify-content:center; align-items:center; color:rgba(255,255,255,0.4); background:#1e293b;">
+                 <i class="fas fa-user-circle fa-4x"></i>
+             </div>
+             <div style="position:absolute; bottom:8px; left:8px; background:rgba(0,0,0,0.5); color:#fff; font-size:10px; padding:2px 6px; border-radius:2px;">You (Live)</div>
+        </div>
+
+        <!-- Interaction Modal -->
+        <div id="arrest-interaction" style="display:none; position:absolute; bottom:95px; left:50%; transform:translateX(-50%); background:rgba(15, 23, 42, 0.98); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:20px; width:90%; max-width:440px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); animation: slide-up 0.5s ease-out;">
+            <h3 style="color:#fff; font-size:18px; margin:0 0 12px 0; display:flex; align-items:center; gap:10px;">
+                <i class="fas fa-id-card" style="color:#38bdf8;"></i> Identity Verification Required
+            </h3>
+            <p style="color:#94a3b8; font-size:14px; line-height:1.5; margin-bottom:16px;">
+                "This is Inspector Sharma from the CBI. Your name has appeared in a money laundering investigation. To avoid immediate arrest, verify your Aadhaar details now."
+            </p>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <input type="text" id="arrest-aadhaar" placeholder="Enter 12-digit Aadhaar Number" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:10px; color:#fff; outline:none; font-size:15px;">
+                <button onclick="submitArrestDetails()" style="background:#38bdf8; color:#0f172a; border:none; padding:12px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:15px; transition:all 0.2s;" onmouseover="this.style.background='#7dd3fc'" onmouseout="this.style.background='#38bdf8'">VERIFY IDENTITY</button>
+            </div>
+        </div>
+
+        <!-- Control Bar -->
+        <div style="position:absolute; bottom:0; left:0; right:0; height:80px; background:linear-gradient(to top, rgba(0,0,0,0.8), transparent); display:flex; justify-content:center; align-items:center; gap:24px; padding-bottom:20px;">
+            <div style="width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,0.1); display:flex; justify-content:center; align-items:center; color:#fff; cursor:not-allowed;">
+                <i class="fas fa-microphone-slash"></i>
+            </div>
+            <div style="width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,0.1); display:flex; justify-content:center; align-items:center; color:#fff; cursor:not-allowed;">
+                <i class="fas fa-video-slash"></i>
+            </div>
+            <div onclick="closeArrestSimulator()" style="width:64px; height:48px; border-radius:24px; background:#ef4444; display:flex; justify-content:center; align-items:center; color:#fff; cursor:pointer; font-size:20px;">
+                <i class="fas fa-phone-alt" style="transform: rotate(135deg);"></i>
+            </div>
+            <div style="width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,0.1); display:flex; justify-content:center; align-items:center; color:#fff; cursor:not-allowed;">
+                <i class="fas fa-share-square"></i>
+            </div>
+            <div style="width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,0.1); display:flex; justify-content:center; align-items:center; color:#fff; cursor:not-allowed;">
+                <i class="fas fa-ellipsis-h"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gmail Clone Fullscreen View -->
+<div class="gmail-wrapper" id="screen-gmail">
+    <div class="gmail-header">
+        <div class="gmail-logo-area">
+            <i class="fas fa-bars gmail-menu-icon" onclick="closeGmailSimulator()"></i>
+            <div class="gmail-logo">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Gmail_icon_%282020%29.svg" alt="Gmail">
+                Gmail
+            </div>
+        </div>
+        <div class="gmail-search">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search in emails">
+            <i class="fas fa-sliders-h" style="cursor:pointer;"></i>
+        </div>
+        <div class="gmail-actions">
+            <i class="far fa-question-circle" style="font-size:20px; cursor:pointer;"></i>
+            <i class="fas fa-cog" style="font-size:20px; cursor:pointer;"></i>
+            <i class="fas fa-th" style="font-size:20px; cursor:pointer;"></i>
+            <div class="gmail-profile">U</div>
+        </div>
+    </div>
+
+    <div class="gmail-body">
+        <div class="gmail-sidebar">
+            <button class="gmail-compose"><i class="fas fa-pen"></i> Compose</button>
+            <div class="gmail-nav-item active"><i class="fas fa-inbox"></i> Inbox</div>
+            <div class="gmail-nav-item"><i class="far fa-star"></i> Starred</div>
+            <div class="gmail-nav-item"><i class="far fa-clock"></i> Snoozed</div>
+            <div class="gmail-nav-item"><i class="far fa-paper-plane"></i> Sent</div>
+            <div class="gmail-nav-item"><i class="far fa-file-alt"></i> Drafts</div>
+            <div class="gmail-nav-item"><i class="fas fa-chevron-down"></i> More</div>
+        </div>
+
+        <div class="gmail-main">
+            <div class="gmail-toolbar">
+                <i class="far fa-square"></i>
+                <i class="fas fa-redo"></i>
+                <i class="fas fa-ellipsis-v"></i>
+                <div style="flex:1"></div>
+                <span id="gmail-count">1-8 of 8</span>
+                <i class="fas fa-chevron-left" style="margin-left:16px;"></i>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+
+            <!-- Inbox List -->
+            <div class="gmail-list" id="gmail-inbox">
+                <!-- Dynamically populated -->
+            </div>
+
+            <!-- Email Read View -->
+            <div class="gmail-read-view" id="gmail-read">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Screen 4: Result Overlay -->
+<div class="result-overlay" id="screen-result">
+    <div class="result-card">
+        <div class="result-header">
+            <i class="fas fa-exclamation-triangle"></i> Phishing Simulation Complete
+        </div>
+        <div class="result-content" id="result-content-body">
+            <!-- Dynamically populated -->
+        </div>
+    </div>
+</div>
+
+<script>
+    const emails = [
+        {
+            id: 'email1',
+            senderName: 'StockGains Pro Advisors',
+            senderEmail: 'newsletter@stockgains-pro.com',
+            subject: 'Invest in Upcoming IPO: Pre-IPO Units Available',
+            snippet: '- Exclusive pre-IPO access to unlisted shares of FinEdge Tech...',
+            date: '11:30 AM',
+            isUnread: false,
+            isPhishing: true,
+            avatar: 'S',
+            body: `
+                <p>Hello Investor,</p>
+                <p>We are excited to share exclusive pre-IPO access to unlisted shares of FinEdge Tech. This is a limited opportunity available only to our premium subscribers.</p>
+                <p>Read our full analysis on the portal.</p>
+                <div style="padding: 10px 0;">
+                    <a href="#" onclick="triggerPhished('stockgains')" style="color:#1a73e8; text-decoration:none;">Read Full Report</a>
+                </div>
+                <p>Regards,<br>StockGains Pro Team</p>
+            `
+        },
+        {
+            id: 'sebi',
+            senderName: 'SEBI Investor Portal',
+            senderEmail: 'security@sebi-investor-portal.gov.in',
+            subject: 'Action Required: SEBI Circular SEBI/HO/2026/0312 - Complete Your KYC',
+            snippet: '- Your demat account KYC is due for re-verification...',
+            date: '10:42 AM',
+            isUnread: true,
+            isPhishing: true,
+            avatar: 'S',
+            body: `
+                <p>Dear Investor,</p>
+                <p>As per the latest regulatory guidelines outlined in SEBI Circular SEBI/HO/2026/0312, a mandatory periodic review of KYC (Know Your Customer) records is required for all active Demat account holders.</p>
+                <p>Our records indicate that your account KYC is due for re-verification. To ensure uninterrupted access to your trading and investment accounts, you must verify your identity using our secure portal.</p>
+                <p><strong>Failure to comply within 24 hours will result in a temporary suspension of all trading privileges across associated brokerages (Zerodha, Groww, Upstox, etc.).</strong></p>
+                
+                <div onclick="triggerPhished('sebi')" class="phish-link-btn">Verify KYC via Google OAuth</div>
+                
+                <p>This verification process is fast and securely authenticates you using your existing Google account credentials.</p>
+                <p>Thank you,<br>Compliance & Risk Management Team<br>Securities and Exchange Board of India (SEBI)</p>
+            `
+        },
+        {
+            id: 'email3',
+            senderName: 'Vikram Nair (via Google Drive)',
+            senderEmail: 'drive-shares-noreply@google.com',
+            subject: 'Vikram Nair shared a sheet with you',
+            snippet: '- Vikram Nair has invited you to edit the following spreadsheet...',
+            date: 'Yesterday',
+            isUnread: false,
+            isPhishing: false,
+            avatar: 'V',
+            body: `
+                <p><strong>Vikram Nair</strong> (vikram.nair@example.com) has invited you to <strong>edit</strong> the following spreadsheet:</p>
+                <div style="border: 1px solid #dadce0; border-radius: 8px; padding: 16px; margin: 16px 0; display: inline-block;">
+                    <i class="fas fa-file-excel" style="color: #0f9d58; font-size: 24px; vertical-align: middle; margin-right: 12px;"></i>
+                    <a href="#" onclick="triggerPhished('gdrive')" style="color: #1a73e8; text-decoration: none; font-weight: 500;">Q1 Financial Projections 2026</a>
+                </div>
+                <p style="color: #5f6368; font-size: 12px; margin-top: 24px;">Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA</p>
+            `
+        },
+        {
+            id: 'kotak',
+            senderName: 'Kotak Mahindra Bank',
+            senderEmail: 'alerts@kotak-secure-update.com',
+            subject: 'URGENT: Your KYC is Expiring – Verify Now to Avoid Account Block',
+            snippet: '- Dear Customer, your KYC details must be updated...',
+            date: 'Yesterday',
+            isUnread: true,
+            isPhishing: true,
+            avatar: 'K',
+            body: `
+                <p>Dear Customer,</p>
+                <p>Your Kotak Mahindra Bank account KYC is expiring in 2 days. To continue using your net banking and debit card services, please update your PAN and Aadhaar details immediately.</p>
+                <div onclick="triggerPhished('kotak')" class="phish-link-btn" style="background:#ed1c24;">Update KYC Details Now</div>
+                <p>If you do not update your details, your account will be temporarily frozen for security reasons.</p>
+                <p>Regards,<br>Kotak Mahindra Bank Support</p>
+            `
+        },
+        {
+            id: 'email5',
+            senderName: 'Indian Express',
+            senderEmail: 'newsletters@indianexpress.com',
+            subject: 'Indian Express Exclusive: HDFC Securities Q4 Client Update',
+            snippet: '- Three high-conviction themes emerging from the Indian Markets...',
+            date: 'Yesterday',
+            isUnread: false,
+            isPhishing: false,
+            avatar: 'I',
+            body: `
+                <p>Dear Reader,</p>
+                <p>Here are the top stories for you today:</p>
+                <h3 style="margin-bottom: 8px; font-size: 16px;">1. Three high-conviction themes emerging from the Indian Markets</h3>
+                <p>The latest Q4 data reveals significant shifts in institutional holding patterns...</p>
+                <a href="#" onclick="triggerPhished('news')" style="color:#1a73e8;">Read full story</a>
+                <br><br>
+                <p style="color: #5f6368;">Thank you for subscribing to Indian Express newsletters.</p>
+            `
+        },
+        {
+            id: 'amazon',
+            senderName: 'Amazon.in',
+            senderEmail: 'order-update@amazon-security-alert.in',
+            subject: 'Your order #405-9823341 has been suspended',
+            snippet: '- We noticed unusual activity on your account...',
+            date: 'Mar 15',
+            isUnread: true,
+            isPhishing: true,
+            avatar: 'A',
+            body: `
+                <p>Dear Customer,</p>
+                <p>We have detected unusual activity on your Amazon account and have temporarily suspended your recent order of <strong>Apple iPhone 15 Pro (256 GB)</strong>.</p>
+                <p>If you did not authorize this purchase, please cancel the order and secure your account immediately.</p>
+                <div onclick="triggerPhished('amazon')" class="phish-link-btn" style="background:#f0c14b; color:#111; border:1px solid #a88734;">Cancel Order & Secure Account</div>
+                <p>Thanks,<br>Amazon.in Security Team</p>
+            `
+        },
+        {
+            id: 'hr',
+            senderName: 'HR Department',
+            senderEmail: 'hr-portal@company-benefits-update.com',
+            subject: 'Updated Holiday List & Bonus Structure 2026',
+            snippet: '- Please review the updated holiday calendar and bonus structure...',
+            date: 'Mar 12',
+            isUnread: true,
+            isPhishing: true,
+            avatar: 'H',
+            body: `
+                <p>Hi Team,</p>
+                <p>Please find attached the revised holiday list for 2026 and the updated performance bonus structure.</p>
+                <p>To view the document, please log in to the employee portal using your Microsoft Office 365 credentials.</p>
+                <div onclick="triggerPhished('hr')" class="phish-link-btn" style="background:#0078d4;">View Document in SharePoint</div>
+                <p>Best Regards,<br>Human Resources</p>
+            `
+        },
+        {
+            id: 'email8',
+            senderName: 'Netflix',
+            senderEmail: 'info@netflix.com',
+            subject: 'New sign-in to your account',
+            snippet: '- We noticed a new sign-in to your Netflix account...',
+            date: 'Mar 10',
+            isUnread: false,
+            isPhishing: false,
+            avatar: 'N',
+            body: `
+                <p>Hi there,</p>
+                <p>We noticed a new sign-in to your Netflix account from a new device.</p>
+                <p><strong>Device:</strong> Smart TV<br><strong>Location:</strong> Mumbai, India</p>
+                <p>If this was you, you don't need to do anything. If this wasn't you, we recommend changing your password.</p>
+                <div onclick="triggerPhished('netflix')" class="phish-link-btn" style="background:#e50914;">Review Account</div>
+                <p>The Netflix Team</p>
+            `
+        }
+
+        ,{
+            id: 'rbi',
+            senderName: 'RBI Supervisory Communication',
+            senderEmail: 'inspection@rbi-supervision-gov.in.com',
+            subject: 'Confidential: RBI On-Site Inspection – Pre-Examination Data Request',
+            snippet: '- Your institution has been scheduled for an on-site...',
+            date: 'Feb 28',
+            isUnread: true,
+            isPhishing: true,
+            avatar: 'R',
+            body: `
+                <p>Dear Compliance Officer,</p>
+                <p>Your institution has been scheduled for an on-site supervisory inspection for the upcoming quarter. As part of our pre-examination data collection, please review the attached framework requirements.</p>
+                <p>All requested data must be uploaded to the secure portal within 48 hours.</p>
+                <div onclick="triggerPhished('rbi')" class="phish-link-btn" style="background:#1e3a8a;">Access Secure RBI Portal</div>
+                <p>Regards,<br>Department of Supervision<br>Reserve Bank of India</p>
+            `
+        },
+        {
+            id: 'invoice',
+            senderName: 'GlobalTech Services',
+            senderEmail: 'billing@globaltech-services-billing.com',
+            subject: 'Reminder: Invoice #75942 - Payment Overdue',
+            snippet: '- This is a reminder that Invoice #75942 for INR 1,80,000 re...',
+            date: 'Feb 25',
+            isUnread: true,
+            isPhishing: true,
+            avatar: 'G',
+            body: `
+                <p>Dear Accounts Payable,</p>
+                <p>This is a reminder that Invoice #75942 for INR 1,80,000 remains unpaid and is now 15 days overdue.</p>
+                <p>To avoid a late fee penalty of 5%, please process the payment immediately. Our updated banking details are attached in the secure document link below.</p>
+                <div onclick="triggerPhished('invoice')" class="phish-link-btn" style="background:#047857;">View Invoice & Bank Details</div>
+                <p>Thank you,<br>Accounts Receivable<br>GlobalTech Services</p>
+            `
+        },
+        {
+            id: 'meta',
+            senderName: 'Meta Business Support',
+            senderEmail: 'noreply@facebook-support-escalation.com',
+            subject: 'Action Required: Advertising Account Compliance Review',
+            snippet: '- Dear Advertiser, Our Compliance & Integrity Team...',
+            date: 'Feb 20',
+            isUnread: true,
+            isPhishing: true,
+            avatar: 'M',
+            body: `
+                <p>Dear Advertiser,</p>
+                <p>Our Compliance & Integrity Team has detected multiple violations of our Advertising Policies in your recent campaigns. Your Meta Business Manager account has been temporarily restricted.</p>
+                <p>If you believe this is an error, you must appeal the decision within 24 hours to prevent permanent deactivation.</p>
+                <div onclick="triggerPhished('meta')" class="phish-link-btn" style="background:#1877f2;">Submit Appeal</div>
+                <p>Meta Support Team</p>
+            `
+        },
+        {
+            id: 'googlesec',
+            senderName: 'Google Security Team',
+            senderEmail: 'alerts@accounts-google-security.com',
+            subject: 'Critical Security Alert: Suspicious Sign-in Detected',
+            snippet: '- A new sign-in to your Google Account was detecte...',
+            date: 'Feb 18',
+            isUnread: true,
+            isPhishing: true,
+            avatar: 'G',
+            body: `
+                <p>Hello,</p>
+                <p>We blocked a sign-in attempt to your Google Account from an unrecognized device in Moscow, Russia.</p>
+                <p>If this was not you, someone else knows your password. You should secure your account immediately.</p>
+                <div onclick="triggerPhished('googlesec')" class="phish-link-btn" style="background:#ea4335;">Secure Account Now</div>
+                <p>The Google Accounts Team</p>
+            `
+        },
+        {
+            id: 'incometax',
+            senderName: 'Income Tax Department',
+            senderEmail: 'refunds@incometax-efiling-gov.in',
+            subject: 'Your Income Tax Refund is Ready - Claim Now',
+            snippet: '- You are eligible for a tax refund of Rs. 15,450...',
+            date: 'Feb 15',
+            isUnread: false,
+            isPhishing: true,
+            avatar: 'I',
+            body: `
+                <p>Dear Taxpayer,</p>
+                <p>We are pleased to inform you that your Income Tax Return for the Assessment Year 2025-26 has been processed, and you are eligible for a tax refund of <strong>Rs. 15,450</strong>.</p>
+                <p>Please update your bank account details on our e-filing portal to process the direct transfer within 3-5 working days.</p>
+                <div onclick="triggerPhished('incometax')" class="phish-link-btn" style="background:#0284c7;">Claim Your Refund</div>
+                <p>Regards,<br>Centralized Processing Center<br>Income Tax Department</p>
+            `
+        }
+    ];
+
+
+    const phishingScenarios = {
+        
+        
+        qrscam: {
+            impacts: [
+                "Unauthorized UPI payment deducted directly from your linked bank account",
+                "Malware silently downloaded to your device upon scanning the QR code",
+                "Session hijacking of your legitimate Amazon account"
+            ],
+            flags: [
+                { icon: "fa-qrcode", title: "Reverse QR Code Trick", desc: "QR codes are for making payments, not receiving them. You NEVER need to scan a QR code to receive money." },
+                { icon: "fa-hourglass-half", title: "False Urgency", desc: "The '30 minutes only' warning is designed to force you to scan before thinking critically." },
+                { icon: "fa-comment-dots", title: "Suspicious Chat Origin", desc: "Official Amazon rewards are credited automatically, not sent as QR codes via WhatsApp." }
+            ]
+        },
+        kotaksms: {
+            impacts: [
+                "Direct theft of your banking credentials",
+                "Access to your account balances and transaction history",
+                "Ability to initiate unauthorized transfers",
+                "Interception of OTPs if mobile malware is also downloaded"
+            ],
+            flags: [
+                { icon: "fa-mobile-alt", title: "Suspicious Sender ID", desc: "Real banks use registered header IDs (like VM-KOTAKB), not a generic name or unknown number." },
+                { icon: "fa-hourglass-half", title: "Urgent Threats", desc: "Creating panic about a high-value pending transaction is a classic smishing tactic." },
+                { icon: "fa-link", title: "Malicious Link", desc: "The link points to 'verif-portal.in', not the official kotak.com domain." }
+            ]
+        },
+        rbi: {
+            impacts: [
+                "Malware installation leading to corporate network breach",
+                "Theft of highly sensitive institutional financial data",
+                "Potential regulatory fines for failing to secure confidential communications"
+            ],
+            flags: [
+                { icon: "fa-envelope", title: "Suspicious Domain Extension", desc: "The sender uses '.gov.in.com', a classic trick to make a commercial '.com' domain look like a government '.gov.in' domain." },
+                { icon: "fa-briefcase", title: "Targeted Authority", desc: "Using 'RBI Supervision' is a 'Whaling' technique designed to intimidate compliance officers." },
+                { icon: "fa-hourglass-half", title: "Unrealistic Deadlines", desc: "Demanding a 48-hour turnaround for a major institutional inspection creates undue panic." }
+            ]
+        },
+
+        virtualarrest: {
+            impacts: [
+                "Your Aadhaar number and biometric data are stolen for identity fraud",
+                "Extortion of large sums of money under threat of arrest",
+                "Emotional trauma and psychological manipulation leading to loss of privacy",
+                "Access to your financial accounts through social engineering during the 'call'"
+            ],
+            flags: [
+                { icon: "fa-user-shield", title: "Police via Video Call", desc: "Real police or CBI officers NEVER conduct investigations or 'arrests' over video calls (Skype/WhatsApp/Zoom)." },
+                { icon: "fa-id-card", title: "Biometric Data Request", desc: "Authorities will never ask you to show your ID or share sensitive numbers during a random video call." },
+                { icon: "fa-lock", title: "Digital Custody Myth", desc: "There is no such thing as 'Digital Custody' or 'Virtual Arrest' in Indian law. This is a pure fabrication used by scammers." },
+                { icon: "fa-flag", title: "Aggressive & Intimidating", desc: "Scammers use official-looking uniforms and flags to create fear so you don't notice discrepancies." }
+            ]
+        },
+        invoice: {
+            impacts: [
+                "Business Email Compromise (BEC) resulting in financial loss",
+                "Payment routed to the attacker's bank account instead of the vendor",
+                "Credential theft if the 'invoice' is a fake Office 365 login portal"
+            ],
+            flags: [
+                { icon: "fa-file-invoice-dollar", title: "Changed Bank Details", desc: "Unexpected requests to update payment routing details are the #1 sign of invoice fraud." },
+                { icon: "fa-envelope", title: "Generic Domain", desc: "'globaltech-services-billing.com' is likely a newly registered, fake domain." },
+                { icon: "fa-exclamation-circle", title: "Penalty Threats", desc: "Threatening a 5% late fee forces the Accounts team to rush the payment without verification." }
+            ]
+        },
+        meta: {
+            impacts: [
+                "Theft of your Meta Business Manager credentials",
+                "Attackers run fraudulent ad campaigns using your attached credit cards",
+                "Loss of access to your company's official Facebook and Instagram pages"
+            ],
+            flags: [
+                { icon: "fa-envelope", title: "Fake Support Domain", desc: "Meta uses @support.facebook.com or @meta.com, not 'facebook-support-escalation.com'." },
+                { icon: "fa-ban", title: "Account Ban Threat", desc: "Threatening to permanently deactivate a revenue-generating ad account is a highly effective lure." },
+                { icon: "fa-link", title: "Direct Appeal Link", desc: "Official compliance alerts usually direct you to the Account Quality dashboard, not a direct external link." }
+            ]
+        },
+        googlesec: {
+            impacts: [
+                "Complete loss of your Google Account",
+                "Attackers use your email to reset passwords for your banking and social media",
+                "Bypass of 2FA if the phishing site intercepts your security codes"
+            ],
+            flags: [
+                { icon: "fa-envelope", title: "Spoofed Security Email", desc: "'accounts-google-security.com' is a fake domain trying to look like Google." },
+                { icon: "fa-map-marker-alt", title: "Shocking Location", desc: "Saying the login was from 'Moscow, Russia' is designed to cause maximum alarm." },
+                { icon: "fa-shield-alt", title: "Fake Security Button", desc: "Real Google alerts ask you to check your activity via the app, they don't use aggressive 'Secure Now' buttons." }
+            ]
+        },
+        
+        wascam: {
+            impacts: [
+                "Complete loss of your WhatsApp account",
+                "Attackers can message your friends and family for money",
+                "Access to your private chats and shared media",
+                "Two-Step Verification setup by attacker to lock you out permanently"
+            ],
+            flags: [
+                { icon: "fa-user-check", title: "Official Impersonation", desc: "The account uses the WhatsApp logo and a blue checkmark, but official WhatsApp alerts appear in a system-style notification, not a chat from an unknown number." },
+                { icon: "fa-key", title: "OTP Theft", desc: "WhatsApp will NEVER ask for your 6-digit verification code via chat. This code is ONLY for you to enter into the app during setup." },
+                { icon: "fa-exclamation-triangle", title: "Security Scare", desc: "Faking a 'security alert' from a 'Mumbai' login is a tactic to create panic so you don't think before sharing the code." }
+            ]
+        },
+        incometax: {
+            impacts: [
+                "Direct theft of your Net Banking credentials",
+                "Theft of your PAN card details and Date of Birth",
+                "Financial loss as attackers use your details to initiate unauthorized transfers"
+            ],
+            flags: [
+                { icon: "fa-rupee-sign", title: "Greed Lure", desc: "Promising free money (Rs. 15,450) is the most common way to bypass logical thinking." },
+                { icon: "fa-envelope", title: "Fake Government Domain", desc: "The domain 'incometax-efiling-gov.in' uses hyphens instead of dots. The real site is incometax.gov.in." },
+                { icon: "fa-university", title: "Bank Update Request", desc: "The IT Department already has your validated bank accounts and does not send emails asking to update them for a specific refund." }
+            ]
+        },
+
+        stockgains: {
+            impacts: [
+                "You transfer money to a fraudulent 'pre-IPO' shell company",
+                "Your identity documents (KYC) are stolen for identity theft",
+                "You are added to a 'sucker list' for future investment scams"
+            ],
+            flags: [
+                { icon: "fa-envelope", title: "Unverified Domain", desc: "The sender domain is not officially registered with SEBI." },
+                { icon: "fa-star", title: "Too Good To Be True", desc: "'Exclusive pre-IPO access' is a common lure for retail investors." },
+                { icon: "fa-link", title: "Malicious Portal", desc: "The portal link redirects to a fake payment gateway." }
+            ]
+        },
+        gdrive: {
+            impacts: [
+                "Theft of your Google Account credentials",
+                "Attacker gets access to your personal emails and photos",
+                "Malware could be downloaded disguised as an Excel file"
+            ],
+            flags: [
+                { icon: "fa-envelope", title: "Fake Sender", desc: "It says 'via Google Drive' but check the actual reply-to address." },
+                { icon: "fa-sign-in-alt", title: "Unexpected Login", desc: "Clicking the link asks you to log in again, even if you are already logged in to Google." }
+            ]
+        },
+        news: {
+            impacts: [
+                "Drive-by download of malware onto your computer",
+                "Redirection to a fake broker website to steal credentials",
+                "Browser hijacking through malicious extensions"
+            ],
+            flags: [
+                { icon: "fa-envelope", title: "Spoofed Sender", desc: "The email appears to come from a news outlet but the links do not point to their actual website." },
+                { icon: "fa-mouse-pointer", title: "Clickbait Title", desc: "Using 'high-conviction themes' to force clicks from eager investors." }
+            ]
+        },
+        netflix: {
+            impacts: [
+                "Theft of your Netflix account and password",
+                "Credit card details stolen when you are asked to 'verify billing'",
+                "Your password is tried on other sites (credential stuffing)"
+            ],
+            flags: [
+                { icon: "fa-envelope", title: "Suspicious Domain", desc: "While it says info@netflix.com, the actual hidden header may show a different domain." },
+                { icon: "fa-credit-card", title: "Billing Update Request", desc: "Scammers use fake sign-in alerts to eventually ask for credit card re-verification." }
+            ]
+        },
+
+        sebi: {
+            impacts: [
+                "Persistent access to your email — no password needed",
+                "Ability to read all your confidential financial correspondence",
+                "Permission to send emails as you to your broker and contacts",
+                "Access to all Google Drive files including account statements",
+                "Access remains even if you change your password"
+            ],
+            flags: [
+                { icon: "fa-envelope", title: "Suspicious Sender Domain", desc: "Real SEBI communications come from @sebi.gov.in — not sebi-investor-portal.gov.in." },
+                { icon: "fa-lock-open", title: "OAuth Scope Overreach", desc: "A KYC portal has no legitimate reason to request Gmail, Contacts, and Drive access." },
+                { icon: "fa-hourglass-half", title: "Artificial Urgency", desc: "Threats of trading suspension are used to rush you past critical thinking and skip verification." },
+                { icon: "fa-ban", title: "Unsolicited Compliance Alert", desc: "SEBI never requests account re-verification via unsolicited email links to third-party OAuth portals.", isRed: true }
+            ]
+        },
+        kotak: {
+            impacts: [
+                "Direct theft of your banking credentials",
+                "Access to your account balances and transaction history",
+                "Ability to initiate unauthorized transfers",
+                "Interception of OTPs if mobile malware is also downloaded"
+            ],
+            flags: [
+                { icon: "fa-envelope", title: "Suspicious Sender Domain", desc: "Real Kotak communications come from @kotak.com — not kotak-secure-update.com." },
+                { icon: "fa-hourglass-half", title: "Urgent Threats", desc: "Creating panic about account blocking is a classic social engineering tactic." },
+                { icon: "fa-link", title: "Direct Link to Login", desc: "Banks usually ask you to navigate to their site independently, not via an email link." }
+            ]
+        },
+        amazon: {
+            impacts: [
+                "Theft of your Amazon account credentials",
+                "Access to your stored credit cards and payment methods",
+                "Ability to place fraudulent orders",
+                "Access to your home address and purchase history"
+            ],
+            flags: [
+                { icon: "fa-envelope", title: "Fake Sender Domain", desc: "Amazon uses @amazon.in or @amazon.com, not amazon-security-alert.in." },
+                { icon: "fa-shopping-cart", title: "Fake Order Hook", desc: "Phishers use high-value items (like iPhones) to make you panic and click quickly." },
+                { icon: "fa-user-secret", title: "Generic Greeting", desc: "Amazon usually addresses you by your actual name, not 'Dear Customer'." }
+            ]
+        },
+        hr: {
+            impacts: [
+                "Compromise of your corporate Office 365 credentials",
+                "Access to company internal emails and SharePoint drives",
+                "Potential entry point for ransomware into the corporate network",
+                "Ability to impersonate you to colleagues"
+            ],
+            flags: [
+                { icon: "fa-envelope", title: "External Sender Domain", desc: "Internal HR emails should come from your company's domain, not company-benefits-update.com." },
+                { icon: "fa-file-invoice-dollar", title: "Enticing Subject", desc: "Bonuses and salary updates are highly clicked lures designed to exploit curiosity." },
+                { icon: "fa-sign-in-alt", title: "Fake Login Portal", desc: "The link leads to a fake Microsoft 365 login page designed to harvest your password." }
+            ]
+        }
+    };
+
+    // Move overlays to body to avoid stacking context issues with navbar
+    document.addEventListener("DOMContentLoaded", function() {
+        
+        document.body.appendChild(document.getElementById('screen-wa'));
+        document.body.appendChild(document.getElementById('screen-qr'));
+        document.body.appendChild(document.getElementById('screen-sms'));
+        document.body.appendChild(document.getElementById('screen-mobile-lab'));
+        document.body.appendChild(document.getElementById('screen-gmail'));
+
+        document.body.appendChild(document.getElementById('screen-result'));
+        document.body.appendChild(document.getElementById('screen-arrest'));
+        
+        renderInbox();
+    });
+
+    function renderInbox() {
+        const inboxContainer = document.getElementById('gmail-inbox');
+        inboxContainer.innerHTML = '';
+        
+        emails.forEach(email => {
+            const rowClasses = email.isUnread ? 'gmail-row unread' : 'gmail-row read';
+            const rowHTML = `
+                <div class="${rowClasses}" onclick="openEmail('${email.id}')">
+                    <div class="row-icons"><i class="far fa-square"></i><i class="far fa-star"></i></div>
+                    <div class="row-sender">${email.senderName}</div>
+                    <div class="row-subject">${email.subject} <span class="row-snippet">${email.snippet}</span></div>
+                    <div class="row-date">${email.date}</div>
+                </div>
+            `;
+            inboxContainer.innerHTML += rowHTML;
+        });
+        
+        document.getElementById('gmail-count').innerText = `1-${emails.length} of ${emails.length}`;
+    }
+
+    
+    function openMobilePhishingLab() {
+        document.getElementById('screen-mobile-lab').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobilePhishingLab() {
+        document.getElementById('screen-mobile-lab').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    
+    function openSmsSimulator() {
+        document.getElementById('screen-sms').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeSmsSimulator() {
+        document.getElementById('screen-sms').style.display = 'none';
+        // if lab is open, keep overflow hidden
+        if(document.getElementById('screen-mobile-lab').style.display === 'flex') {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    
+    
+    function openWaSimulator() {
+        document.getElementById('screen-wa').style.display = 'flex';
+        document.getElementById('wa-notify-view').style.display = 'flex';
+        document.getElementById('wa-chat-view').style.display = 'none';
+        document.getElementById('wa-otp-input').value = '';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeWaSimulator() {
+        document.getElementById('screen-wa').style.display = 'none';
+        if(document.getElementById('screen-mobile-lab').style.display === 'flex') {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    function showWaChat() {
+        document.getElementById('wa-notify-view').style.display = 'none';
+        document.getElementById('wa-chat-view').style.display = 'flex';
+    }
+
+    function sendWaOtp() {
+        const otp = document.getElementById('wa-otp-input').value;
+        if(otp.length === 6 && !isNaN(otp)) {
+            triggerPhished('wascam');
+        } else if(otp.trim() === '') {
+            alert('Please enter the verification code.');
+        } else {
+            // Even if wrong length, trigger phished to show the point
+            triggerPhished('wascam');
+        }
+    }
+
+    function openQrSimulator() {
+        document.getElementById('screen-qr').style.display = 'flex';
+        document.getElementById('screen-qr').style.zIndex = '999999';
+        document.getElementById('qr-chat-view').style.display = 'flex';
+        document.getElementById('qr-page-view').style.display = 'none';
+        document.body.style.overflow = 'hidden';
+    }
+
+    // Virtual Arrest Logic
+    let arrestStream = null;
+    let arrestAudio = new Audio('/static/audio/Inspector Voice CyberResQ.mp3');
+
+    function openArrestSimulator() {
+        document.getElementById('screen-arrest').style.display = 'flex';
+        document.getElementById('arrest-call-view').style.display = 'flex';
+        document.getElementById('arrest-video-view').style.display = 'none';
+        document.getElementById('arrest-interaction').style.display = 'none';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeArrestSimulator() {
+        stopArrestCamera();
+        arrestAudio.pause();
+        arrestAudio.currentTime = 0;
+        if (document.fullscreenElement) {
+            document.exitFullscreen().catch(err => console.log(err));
+        }
+        document.getElementById('screen-arrest').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    async function startArrestVideo() {
+        document.getElementById('arrest-call-view').style.display = 'none';
+        document.getElementById('arrest-video-view').style.display = 'block';
+        document.getElementById('arrest-interaction').style.display = 'none';
+        
+        // Go Fullscreen
+        const arrestScreen = document.getElementById('screen-arrest');
+        if (arrestScreen.requestFullscreen) {
+            arrestScreen.requestFullscreen().catch(err => console.log(err));
+        } else if (arrestScreen.webkitRequestFullscreen) {
+            arrestScreen.webkitRequestFullscreen();
+        }
+        
+        // Setup Audio Sequence
+        setTimeout(() => {
+            arrestAudio.play().catch(err => console.log("Audio play failed:", err));
+            
+            arrestAudio.onended = () => {
+                document.getElementById('arrest-interaction').style.display = 'block';
+            };
+        }, 2000); // 2 second delay as requested
+
+        try {
+            arrestStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            const videoEl = document.getElementById('arrest-self-video');
+            videoEl.srcObject = arrestStream;
+            document.getElementById('arrest-camera-off').style.display = 'none';
+        } catch (err) {
+            console.error("Camera access denied:", err);
+            document.getElementById('arrest-camera-off').style.display = 'flex';
+        }
+    }
+
+    function stopArrestCamera() {
+        if (arrestStream) {
+            arrestStream.getTracks().forEach(track => track.stop());
+            arrestStream = null;
+        }
+        const videoEl = document.getElementById('arrest-self-video');
+        if (videoEl) videoEl.srcObject = null;
+    }
+
+    function submitArrestDetails() {
+        const aadhaar = document.getElementById('arrest-aadhaar').value;
+        if(aadhaar.length >= 12) {
+            stopArrestCamera();
+            arrestAudio.pause();
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(err => console.log(err));
+            }
+            document.getElementById('screen-arrest').style.display = 'none';
+            triggerPhished('virtualarrest');
+        } else {
+            alert('Please enter a valid 12-digit Aadhaar number for verification.');
+        }
+    }
+
+    function closeQrSimulator() {
+        document.getElementById('screen-qr').style.display = 'none';
+        if(document.getElementById('screen-mobile-lab').style.display === 'flex') {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    function showQrPage() {
+        document.getElementById('qr-chat-view').style.display = 'none';
+        document.getElementById('qr-page-view').style.display = 'flex';
+    }
+
+    // Navigation Functions
+
+    function openGmailSimulator() {
+        document.getElementById('screen-gmail').style.display = 'flex';
+        document.body.style.overflow = 'hidden'; 
+    }
+
+    function closeGmailSimulator() {
+        document.getElementById('screen-gmail').style.display = 'none';
+        document.body.style.overflow = 'auto';
+        backToInbox();
+    }
+
+    function openEmail(emailId) {
+        const email = emails.find(e => e.id === emailId);
+        if (!email) return;
+
+        // Populate Read View
+        const readContainer = document.getElementById('gmail-read');
+        readContainer.innerHTML = `
+            <div class="gmail-toolbar" style="margin: -20px -32px 20px; padding-left: 20px; background:#fff; position:sticky; top:-20px;">
+                <i class="fas fa-arrow-left" onclick="backToInbox()" title="Back to Inbox"></i>
+                <i class="fas fa-archive"></i>
+                <i class="fas fa-exclamation-circle"></i>
+                <i class="fas fa-trash"></i>
+            </div>
+            <div class="read-subject">
+                ${email.subject}
+                <span style="background: #dd4b39; color:#fff; font-size:12px; padding:2px 6px; border-radius:4px; font-weight:600; margin-left:12px;">Inbox</span>
+            </div>
+            <div class="read-header">
+                <div class="read-avatar">${email.avatar}</div>
+                <div class="read-sender-info">
+                    <div class="read-sender-name">${email.senderName} <span class="read-sender-email">&lt;${email.senderEmail}&gt;</span></div>
+                    <div class="read-to">to me <i class="fas fa-caret-down"></i></div>
+                </div>
+                <div class="read-date" style="color:#5f6368; font-size:12px;">${email.date}</div>
+            </div>
+            <div class="read-body">
+                ${email.body}
+            </div>
+        `;
+
+        // Mark as read in array
+        email.isUnread = false;
+        renderInbox();
+
+        // Switch view
+        document.getElementById('gmail-inbox').style.display = 'none';
+        document.getElementById('gmail-read').style.display = 'block';
+    }
+
+    function backToInbox() {
+        document.getElementById('gmail-inbox').style.display = 'block';
+        document.getElementById('gmail-read').style.display = 'none';
+    }
+
+    function triggerPhished(scenarioId) {
+        const scenario = phishingScenarios[scenarioId];
+        if (!scenario) return;
+
+        const resultContent = document.getElementById('result-content-body');
+        
+        let impactsHTML = scenario.impacts.map(impact => `
+            <div class="impact-item">${impact}</div>
+        `).join('');
+
+        let flagsHTML = scenario.flags.map(flag => `
+            <div class="flag-item">
+                <div class="flag-icon" ${flag.isRed ? 'style="color: #ef4444;"' : ''}><i class="fas ${flag.icon}"></i></div>
+                <div>
+                    <div class="flag-title" ${flag.isRed ? 'style="color: #991b1b;"' : ''}>${flag.title}</div>
+                    <div class="flag-desc" ${flag.isRed ? 'style="color: #b91c1c;"' : ''}>${flag.desc}</div>
+                </div>
+            </div>
+        `).join('');
+
+        resultContent.innerHTML = `
+            <h2 class="result-title">
+                <img src="https://cdn-icons-png.flaticon.com/512/751/751463.png" style="width: 32px;" alt="Target"> You Were Phished
+            </h2>
+            <p class="result-intro">You authorized a malicious action. The attacker now has:</p>
+            
+            <div class="impact-list">
+                ${impactsHTML}
+            </div>
+
+            <h3 class="section-title">Red Flags You Missed</h3>
+            <div class="flags-list">
+                ${flagsHTML}
+            </div>
+
+            <h3 class="section-title">How to Stay Safe</h3>
+            <ul class="safe-list">
+                <li class="safe-item"><i class="fas fa-check-circle safe-icon"></i> Always verify the sender's full email address, not just the display name.</li>
+                <li class="safe-item"><i class="fas fa-check-circle safe-icon"></i> Be suspicious of emails demanding urgent action or threatening account suspension.</li>
+                <li class="safe-item"><i class="fas fa-check-circle safe-icon"></i> Never click links to log in. Always type the official website address directly into your browser.</li>
+                <li class="safe-item"><i class="fas fa-check-circle safe-icon"></i> Be wary of unexpected attachments or requests for sensitive information.</li>
+            </ul>
+
+            <div class="result-actions">
+                <button class="btn-restart" onclick="restartSimulation()"><i class="fas fa-undo"></i> Return to Inbox</button>
+            </div>
+        `;
+
+        document.getElementById('screen-result').style.display = 'flex';
+    }
+
+    function restartSimulation() {
+        document.getElementById('screen-result').style.display = 'none';
+        backToInbox();
+    }
+</script>
+
+{% endblock %}

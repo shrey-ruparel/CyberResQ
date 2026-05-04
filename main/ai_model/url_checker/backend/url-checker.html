@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cyber Safe – Instant URL Checker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f6fa;
+  --white:#ffffff;
+  --navy:#0f172a;
+  --blue:#1e6fdc;
+  --red:#dc2626;
+  --green:#16a34a;
+  --orange:#d97706;
+  --text:#1e293b;
+  --muted:#64748b;
+  --border:#e2e8f0;
+  --radius:12px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:16px 48px;background:var(--white);border-bottom:1px solid var(--border)}
+.logo{font-size:20px;font-weight:700;color:var(--blue);text-decoration:none}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-links a{text-decoration:none;color:var(--text);font-size:14px;font-weight:500}
+.nav-links a:hover{color:var(--blue)}
+.btn-admin{background:var(--blue);color:#fff;border:none;padding:9px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+
+/* HERO */
+.hero{text-align:center;padding:60px 24px 36px}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(36px,5.5vw,64px);font-weight:400;line-height:1.1;margin-bottom:16px}
+.hero p{color:var(--muted);font-size:15px;max-width:400px;margin:0 auto 36px;line-height:1.6}
+
+/* SEARCH */
+.search-wrap{max-width:680px;margin:0 auto;padding:0 24px}
+.url-row{display:flex;align-items:center;background:var(--white);border:1.5px solid var(--border);border-radius:12px;overflow:hidden}
+.url-icon{padding:0 14px;color:var(--muted)}
+.url-icon svg{width:16px;height:16px;display:block}
+.url-input{flex:1;border:none;outline:none;font-size:14px;font-family:inherit;padding:14px 0;color:var(--muted);background:transparent}
+.btn-check{background:var(--blue);color:#fff;border:none;padding:14px 28px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.search-badges{display:flex;justify-content:center;gap:28px;margin-top:14px}
+.badge-item{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+.badge-item svg{width:14px;height:14px;color:var(--blue)}
+
+/* MAIN RESULT */
+.result-container{max-width:940px;margin:32px auto 0;padding:0 24px}
+.result-header{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.result-globe{width:44px;height:44px;background:#f1f5f9;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.result-domain{flex:1}
+.result-domain h2{font-size:18px;font-weight:700}
+.result-domain sub{font-size:11.5px;color:var(--muted);letter-spacing:.06em;display:block;margin-top:2px}
+.badge-caution{background:#fffbeb;border:1.5px solid #fde68a;color:#92400e;font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:8px;display:flex;align-items:center;gap:6px}
+.badge-caution svg{width:14px;height:14px}
+.risk-score-box{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 18px;text-align:center;margin-left:12px}
+.risk-score-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.risk-score-val{font-size:22px;font-weight:700;color:var(--text)}
+.risk-score-max{font-size:13px;color:var(--muted)}
+
+/* GRID */
+.analysis-grid{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-bottom:16px}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+
+/* RISK GAUGE */
+.gauge-title{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:center;margin-bottom:20px}
+.gauge-wrap{display:flex;justify-content:center;margin-bottom:16px}
+.gauge{position:relative;width:130px;height:130px}
+.gauge svg{transform:rotate(-90deg)}
+.g-bg{fill:none;stroke:#fed7aa;stroke-width:9}
+.g-fg{fill:none;stroke:#d97706;stroke-width:9;stroke-linecap:round}
+.gauge-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge-num{font-size:28px;font-weight:700;color:var(--orange)}
+.gauge-sub{font-size:10.5px;font-weight:600;color:var(--orange);letter-spacing:.06em}
+.gauge-desc{font-size:12px;color:var(--muted);text-align:center;line-height:1.5}
+
+/* CRITICAL FINDINGS */
+.cf-title{font-size:15px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:7px}
+.cf-title svg{width:17px;height:17px;color:var(--orange)}
+.findings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.finding-item{border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.finding-name{font-size:13px;font-weight:600;margin-bottom:5px;display:flex;align-items:center;gap:7px}
+.finding-name svg{width:15px;height:15px;color:var(--muted)}
+.finding-detail{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* BOTTOM GRID */
+.bottom-grid{display:grid;grid-template-columns:1fr 2fr;gap:16px}
+
+/* DOMAIN INSIGHTS */
+.di-title{font-size:14px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:6px}
+.di-title svg{width:16px;height:16px;color:var(--muted)}
+.di-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.di-row:last-of-type{border-bottom:none}
+.di-key{font-size:12.5px;color:var(--muted)}
+.di-val{font-size:13px;font-weight:600;color:var(--blue)}
+.di-val.dark{color:var(--text)}
+.di-illustration{display:flex;justify-content:center;margin-top:20px}
+.di-illustration img{width:100px;opacity:.7}
+.shield-svg{width:100px;height:90px}
+
+/* THREAT INTEL */
+.ti-title{font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.ti-title svg{width:16px;height:16px;color:var(--blue)}
+.ti-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border:1px solid var(--border);border-radius:9px;margin-bottom:10px}
+.ti-left{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500}
+.ti-left svg{width:16px;height:16px}
+.badge-clean{background:#f0fdf4;color:var(--green);font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:.04em}
+.badge-nomatch{background:#f0fdf4;color:var(--green);font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:.04em}
+.badge-secure{background:#f0fdf4;color:var(--green);font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:.04em}
+.safe-browsing{border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sb-text h4{font-size:13.5px;font-weight:600;margin-bottom:4px}
+.sb-text p{font-size:12px;color:var(--muted);line-height:1.5}
+.btn-full{background:var(--blue);color:#fff;border:none;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+
+/* FOOTER */
+footer{background:var(--navy);color:#94a3b8;margin-top:56px;padding:48px}
+.footer-inner{max-width:940px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:40px}
+.footer-brand{font-size:22px;font-weight:700;color:#fff;margin-bottom:12px}
+.footer-tagline{font-size:13px;line-height:1.6;margin-bottom:16px}
+.footer-copy{font-size:12px;color:#64748b}
+.footer-col h4{font-size:13px;font-weight:600;color:#fff;margin-bottom:16px}
+.footer-col a{display:block;font-size:13px;color:#94a3b8;text-decoration:none;margin-bottom:10px}
+.footer-col a:hover{color:#fff}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">Cyber Safe</a>
+  <div class="nav-links">
+    <a href="#">Home</a>
+    <a href="#">Cyber Crimes</a>
+    <a href="#">Citizen Safety</a>
+    <a href="#">Need Help ?</a>
+    <button class="btn-admin">Admin Login</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Instant URL Checker</h1>
+  <p>Protect yourself from phishing, malware, and malicious redirects. Paste any link below to verify its safety in real-time.</p>
+</div>
+
+<div class="search-wrap">
+  <div class="url-row">
+    <div class="url-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    </div>
+    <input class="url-input" id="urlInput" type="text" placeholder="Enter Any URL" />
+    <button class="btn-check" id="checkBtn">Check URL</button>
+  </div>
+  <div id="loadingMsg" style="display: none; text-align: center; color: var(--blue); margin-top: 10px; font-weight: 600;">Analyzing URL... please wait.</div>
+  <div class="search-badges">
+    <div class="badge-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      AI-Powered Detection
+    </div>
+    <div class="badge-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      Real-time Blacklist Sync
+    </div>
+  </div>
+</div>
+
+<!-- Result Header -->
+<div class="result-container" id="resultContainer" style="display: none;">
+  <div class="result-header">
+    <div class="result-globe">🌐</div>
+    <div class="result-domain">
+      <h2 id="resultTitle"></h2>
+      <sub id="resultSubDomain"></sub>
+    </div>
+    <div class="badge-caution" id="headerVerdictBadge" style="display: none;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span id="headerVerdictText"></span>
+    </div>
+    <div class="risk-score-box">
+      <div class="risk-score-label">RISK SCORE</div>
+      <div><span class="risk-score-val">0</span><span class="risk-score-max">/100</span></div>
+    </div>
+  </div>
+
+  <!-- Analysis + Findings -->
+  <div class="analysis-grid">
+    <div class="card">
+      <div class="gauge-title">Risk Analysis</div>
+      <div class="gauge-wrap">
+        <div class="gauge">
+          <svg viewBox="0 0 100 100" width="130" height="130">
+            <circle class="g-bg" cx="50" cy="50" r="42"/>
+            <circle class="g-fg" cx="50" cy="50" r="42" id="gaugeArc"/>
+          </svg>
+          <div class="gauge-inner">
+            <span class="gauge-num">41</span>
+            <span class="gauge-sub">MODERATE</span>
+          </div>
+        </div>
+      </div>
+      <div class="gauge-desc">Some risk factors detected<br><br>This domain shows signs of potential impersonation or misconfiguration. Proceed carefully.</div>
+    </div>
+
+    <div class="card">
+      <div class="cf-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Critical Findings
+      </div>
+      <div class="findings-grid" id="findingsGrid">
+        <!-- populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Grid -->
+  <div class="bottom-grid">
+    <div class="card">
+      <div class="di-title">
+        Domain Insights
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <div class="di-row">
+        <span class="di-key">Closest Match</span>
+        <span class="di-val">-</span>
+      </div>
+      <div class="di-row">
+        <span class="di-key">Domain Age</span>
+        <span class="di-val dark">-</span>
+      </div>
+      <div class="di-row">
+        <span class="di-key">Registrar</span>
+        <span class="di-val dark">-</span>
+      </div>
+      <div class="di-illustration">
+        <svg class="shield-svg" viewBox="0 0 100 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M50 5 L90 22 L90 52 C90 70 72 83 50 88 C28 83 10 70 10 52 L10 22 Z" fill="#dbeafe" stroke="#3b82f6" stroke-width="3"/>
+          <path d="M50 15 L80 28 L80 52 C80 65 66 75 50 80 C34 75 20 65 20 52 L20 28 Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="1.5"/>
+          <path d="M35 46 L45 56 L65 36" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="72" cy="20" r="10" fill="#3b82f6" opacity=".7"/>
+          <path d="M68 20 L71 23 L76 17" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ti-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Threat Intelligence Summary
+      </div>
+      <div class="ti-row">
+        <div class="ti-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Global Reputation
+        </div>
+        <span class="badge-clean" id="tiGlobal">WAITING</span>
+      </div>
+      <div class="ti-row">
+        <div class="ti-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Phishing Database Check
+        </div>
+        <span class="badge-clean" id="tiPhishing">WAITING</span>
+      </div>
+      <div class="ti-row">
+        <div class="ti-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><polyline points="15 3 21 3 21 9"/><line x1="9" y1="21" x2="21" y2="3"/><line x1="21" y1="21" x2="14" y2="21"/><line x1="14" y1="21" x2="14" y2="14"/></svg>
+          SSL / Connection Security
+        </div>
+        <span class="badge-clean" id="tiSSL">WAITING</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">Cyber Safe</div>
+      <div class="footer-tagline">Protecting the digital frontier through collective intelligence and advanced threat monitoring.</div>
+      <div class="footer-copy">© 2026 Cyber Safe. Guardian Intelligence Systems.</div>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <a href="#">Site Map</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Services</a>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <a href="#">Security Disclosure</a>
+      <a href="#">Twitter</a>
+      <a href="#">Linkedin</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const checkBtn = document.getElementById('checkBtn');
+  const urlInput = document.getElementById('urlInput');
+  const loadingMsg = document.getElementById('loadingMsg');
+  
+  const arc = document.getElementById('gaugeArc');
+  const r = 42;
+  const circ = 2 * Math.PI * r;
+
+  const resultTitle = document.getElementById('resultTitle');
+  const resultSubDomain = document.getElementById('resultSubDomain');
+  const headerVerdictBadge = document.getElementById('headerVerdictBadge');
+  const headerVerdictText = document.getElementById('headerVerdictText');
+  const riskScoreVal = document.querySelector('.risk-score-val');
+  const gaugeNum = document.querySelector('.gauge-num');
+  const gaugeSub = document.querySelector('.gauge-sub');
+  const findingsGrid = document.getElementById('findingsGrid');
+  
+  const diVals = document.querySelectorAll('.di-val'); // Closest Match, Age, Registrar
+  
+  const tiGlobal = document.getElementById('tiGlobal');
+  const tiPhishing = document.getElementById('tiPhishing');
+  const tiSSL = document.getElementById('tiSSL');
+
+  // Badge utility function
+  function setTIBadge(el, statusText, level) {
+    el.textContent = statusText;
+    if (level === 'danger') {
+      el.className = 'badge-high';
+      el.style.background = '#fef2f2';
+      el.style.color = '#b91c1c';
+    } else if (level === 'warning') {
+      el.className = 'badge-caution';
+      el.style.background = '#fffbeb';
+      el.style.color = '#92400e';
+    } else {
+      el.className = 'badge-clean';
+      el.style.background = '#f0fdf4';
+      el.style.color = '#16a34a';
+    }
+  }
+
+  function updateGauge(score, level) {
+    arc.style.strokeDasharray = `${(score / 100) * circ} ${circ}`;
+    gaugeNum.textContent = score;
+    riskScoreVal.textContent = score;
+    gaugeSub.textContent = level;
+    
+    if(score >= 70) {
+      arc.style.stroke = 'var(--red)';
+      gaugeNum.style.color = 'var(--red)';
+      gaugeSub.style.color = 'var(--red)';
+      riskScoreVal.style.color = 'var(--red)';
+    } else if(score >= 40) {
+      arc.style.stroke = 'var(--orange)';
+      gaugeNum.style.color = 'var(--orange)';
+      gaugeSub.style.color = 'var(--orange)';
+      riskScoreVal.style.color = 'var(--orange)';
+    } else {
+      arc.style.stroke = 'var(--green)';
+      gaugeNum.style.color = 'var(--green)';
+      gaugeSub.style.color = 'var(--green)';
+      riskScoreVal.style.color = 'var(--green)';
+    }
+  }
+
+  // init state
+  updateGauge(0, "WAITING");
+
+  checkBtn.addEventListener('click', async () => {
+    const urlVal = urlInput.value.trim();
+    if(!urlVal) return alert('Please enter a URL');
+    
+    loadingMsg.style.display = 'block';
+    
+    try {
+      const response = await fetch('http://localhost:5000/check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: urlVal })
+      });
+      
+      const data = await response.json();
+      loadingMsg.style.display = 'none';
+      
+      if(data.error) {
+        alert("Error: " + data.error);
+        return;
+      }
+
+      document.getElementById('resultContainer').style.display = 'block';
+
+      const verdict = data.verdict || {};
+      const score = verdict.score || 0;
+      const level = verdict.verdict || "UNKNOWN";
+      const reasons = verdict.reasons || [];
+      const ssl = data.ssl || {};
+      const typosquatting = data.typosquatting || {};
+      const whois = data.whois || {};
+
+      resultTitle.textContent = data.url;
+      if (data.domain) {
+        resultSubDomain.textContent = `DOMAIN: ${data.domain.toUpperCase()}`;
+      } else {
+        resultSubDomain.textContent = "";
+      }
+
+      headerVerdictBadge.style.display = 'flex';
+      headerVerdictText.textContent = level;
+      if(score >= 70) {
+        headerVerdictBadge.style.background = '#fef2f2';
+        headerVerdictBadge.style.borderColor = '#fca5a5';
+        headerVerdictBadge.style.color = '#b91c1c';
+      } else if(score >= 40) {
+        headerVerdictBadge.style.background = '#fffbeb';
+        headerVerdictBadge.style.borderColor = '#fde68a';
+        headerVerdictBadge.style.color = '#92400e';
+      } else {
+        headerVerdictBadge.style.background = '#f0fdf4';
+        headerVerdictBadge.style.borderColor = '#bbf7d0';
+        headerVerdictBadge.style.color = '#15803d';
+      }
+
+      updateGauge(score, level);
+      
+      findingsGrid.innerHTML = '';
+      if(reasons.length > 0) {
+        reasons.forEach(flag => {
+          findingsGrid.innerHTML += `
+            <div class="finding-item">
+              <div class="finding-name">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Risk Detected
+              </div>
+              <div class="finding-detail">${flag}</div>
+            </div>
+          `;
+        });
+      } else {
+        findingsGrid.innerHTML = '<div style="grid-column: 1 / -1; color: var(--muted);">No major risks detected based on available analysis.</div>';
+      }
+      
+      // Domain insights
+      if(diVals.length >= 3) {
+        diVals[0].textContent = typosquatting.is_typosquat ? typosquatting.closest : "No impersonation detected";
+        diVals[1].textContent = whois.domain_age_days ? `${whois.domain_age_days} days` : "Unknown";
+        diVals[2].textContent = whois.registrar || "Hidden/Privacy";
+      }
+
+      // Threat Intelligence Summary updates
+      const rep = data.reputation || {};
+      const vt = rep.virustotal || {};
+      const phish = rep.phishtank || {};
+      const urlhaus = rep.urlhaus || {};
+      
+      // Global Rep (Based on Risk Score)
+      if(score < 20) {
+        setTIBadge(tiGlobal, 'CLEAN', 'safe');
+      } else if(score < 60) {
+        setTIBadge(tiGlobal, 'MODERATE', 'warning');
+      } else {
+        setTIBadge(tiGlobal, 'NOT CLEAN', 'danger');
+      }
+
+      // Phishing DB & Heuristics
+      const isTyposquat = typosquatting.is_typosquat;
+      const hasPhishKeyword = reasons.some(r => r.toLowerCase().includes('phish') || r.toLowerCase().includes('impersonat'));
+      
+      if(phish.status === 'DANGEROUS' || urlhaus.status === 'DANGEROUS') {
+        setTIBadge(tiPhishing, 'MALICIOUS', 'danger');
+      } else if (isTyposquat || hasPhishKeyword) {
+        setTIBadge(tiPhishing, 'SUSPICIOUS', 'warning');
+      } else {
+        setTIBadge(tiPhishing, 'NO MATCH', 'safe');
+      }
+
+      // SSL
+      if(ssl && ssl.valid) {
+        setTIBadge(tiSSL, 'SECURE', 'safe');
+      } else {
+        setTIBadge(tiSSL, 'INSECURE', 'danger');
+      }
+
+    } catch(e) {
+      console.error(e);
+      loadingMsg.style.display = 'none';
+      alert('Failed to connect to the URL backend server on port 5000.');
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1199 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Citizen Safety Guide - CyberSafe{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════ VISUAL REFINEMENTS ═══════════ */
+    :root {
+        --deep-navy: #002A5C;
+        --corp-blue: #1A5F9E;
+        --link-blue: #1A7FC1;
+        --cloud-white: #CDE4F5; /* Standard blue background */
+        --slate: #333;
+        --rule: rgba(0, 42, 92, 0.15);
+        --cyber-blue: #00d4ff;
+    }
+    
+    html, body, main, .safety-sections-wrapper {
+        background: var(--cloud-white) !important;
+        overflow-x: hidden;
+    }
+    
+    .safety-hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        background: var(--cloud-white);
+        border-bottom: 1px solid var(--rule);
+        scroll-snap-align: start;
+    }
+    
+    /* ─── Light Mode Text Overrides ─── */
+    .text-navy {
+        color: var(--deep-navy) !important;
+    }
+    
+    .safety-content-indent .text-white {
+        color: var(--deep-navy) !important;
+    }
+    
+    .safety-content-indent .text-secondary {
+        color: rgba(0, 42, 92, 0.8) !important;
+    }
+    
+    .safety-content-indent p.text-secondary {
+        font-weight: 500;
+    }
+
+    .official-badge {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        color: #10b981;
+        padding: 6px 16px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* ═══════════ PILLAR CARDS ═══════════ */
+    .pillar-card {
+        background: var(--deep-navy);
+        border: 1px solid var(--rule);
+        border-radius: 24px;
+        padding: 40px 30px;
+        height: 100%;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .pillar-card:hover {
+        transform: translateY(-10px);
+        background: #001f44;
+        border-color: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .icon-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 30px;
+        position: relative;
+    }
+
+    /* Scoped margin reset for safety sections */
+    .safety-section .icon-circle {
+        margin: 0 !important;
+        width: 64px;
+        height: 64px;
+        flex-shrink: 0;
+    }
+
+    .safety-section h2 {
+        line-height: 1 !important;
+        margin: 0 !important;
+    }
+
+    .icon-circle::after {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        filter: blur(20px);
+        opacity: 0.3;
+        z-index: -1;
+    }
+
+    /* Digital - Green */
+    .pillar-digital .icon-circle {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        color: #10b981;
+    }
+
+    .pillar-digital .icon-circle::after {
+        background: #10b981;
+    }
+
+    .pillar-digital .check-icon {
+        color: #10b981;
+    }
+
+    /* Financial - Purple/Blue */
+    .pillar-financial .icon-circle {
+        background: rgba(99, 102, 241, 0.1);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        color: #818cf8;
+    }
+
+    .pillar-financial .icon-circle::after {
+        background: #6366f1;
+    }
+
+    .pillar-financial .check-icon {
+        color: #818cf8;
+    }
+
+    /* Personal - Gold/Yellow */
+    .pillar-personal .icon-circle {
+        background: rgba(245, 158, 11, 0.1);
+        border: 1px solid rgba(245, 158, 11, 0.2);
+        color: #f59e0b;
+    }
+
+    .pillar-personal .icon-circle::after {
+        background: #f59e0b;
+    }
+
+    .pillar-personal .check-icon {
+        color: #f59e0b;
+    }
+
+    /* Network - Blue */
+    .pillar-network .icon-circle {
+        background: rgba(0, 212, 255, 0.1);
+        border: 1px solid rgba(0, 212, 255, 0.2);
+        color: #00d4ff;
+    }
+
+    .pillar-network .icon-circle::after {
+        background: #00d4ff;
+    }
+
+    .pillar-network .check-icon {
+        color: #00d4ff;
+    }
+
+    /* Device - Cyan */
+    .pillar-device .icon-circle {
+        background: rgba(34, 211, 238, 0.1);
+        border: 1px solid rgba(34, 211, 238, 0.2);
+        color: #22d3ee;
+    }
+
+    .pillar-device .icon-circle::after {
+        background: #22d3ee;
+    }
+
+    .pillar-device .check-icon {
+        color: #22d3ee;
+    }
+
+    /* Identity - Rose */
+    .pillar-identity .icon-circle {
+        background: rgba(244, 63, 94, 0.1);
+        border: 1px solid rgba(244, 63, 94, 0.2);
+        color: #fb7185;
+    }
+
+    .pillar-identity .icon-circle::after {
+        background: #f43f5e;
+    }
+
+    .pillar-identity .check-icon {
+        color: #fb7185;
+    }
+
+    .pillar-card h4 {
+        color: #fff;
+        font-weight: 700;
+        margin-bottom: 20px;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 1.5rem;
+    }
+
+    .pillar-card p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 25px;
+    }
+
+    .checklist-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+        color: var(--slate);
+        font-size: 0.9rem;
+        text-align: left;
+    }
+
+    /* ═══════════ ACCORDION ═══════════ */
+    .steps-container {
+        max-width: 1000px;
+        margin: 60px auto;
+        background: #fff;
+        border: 1px solid var(--rule);
+        border-radius: 30px;
+        padding: 50px;
+    }
+
+    .steps-header .step-badge {
+        width: 60px;
+        height: 60px;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        color: #10b981;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+    }
+
+    .accordion-item {
+        background: #fff;
+        border: 1px solid var(--rule);
+        border-radius: 16px !important;
+        margin-bottom: 16px;
+        overflow: hidden;
+    }
+
+    .accordion-button {
+        background: transparent !important;
+        color: var(--deep-navy) !important;
+        padding: 25px 30px;
+        box-shadow: none !important;
+        font-weight: 700;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .step-number {
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(16, 185, 129, 0.5);
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+    }
+
+    .accordion-body {
+        background: #f8f9fa;
+        padding: 30px;
+        border-top: 1px solid var(--rule);
+    }
+
+    .checklist-title {
+        color: var(--deep-navy);
+        font-weight: 700;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 1.1rem;
+    }
+
+    .checklist-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .check-list-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        color: var(--slate);
+        font-size: 0.95rem;
+    }
+
+    .check-list-item i {
+        color: #10b981;
+        margin-top: 4px;
+        font-size: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .checklist-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .steps-container {
+            padding: 30px 20px;
+        }
+    }
+
+    /* ─── Global Visual Animations ─── */
+    .visual-rings {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 300px;
+        height: 300px;
+        pointer-events: none;
+    }
+
+    .v-ring {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 1px dashed rgba(16, 185, 129, 0.3);
+    }
+
+    .ring-1 {
+        animation: rotateClockwise 15s linear infinite;
+    }
+
+    .ring-2 {
+        width: 80%;
+        height: 80%;
+        top: 10%;
+        left: 10%;
+        border: 1px solid rgba(16, 185, 129, 0.1);
+        border-style: solid dotted;
+        animation: rotateCounter 12s linear infinite;
+    }
+
+    @keyframes rotateClockwise {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    @keyframes rotateCounter {
+        from { transform: rotate(360deg); }
+        to { transform: rotate(0deg); }
+    }
+
+    /* ── Safety Visual Boxes ── */
+    .safety-visual-box {
+        height: 480px;
+        background: var(--deep-navy);
+        border: 1px solid var(--rule);
+        border-radius: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5);
+        transition: all 0.5s ease;
+        overflow: hidden;
+    }
+
+    .safety-visual-box:hover {
+        border-color: rgba(104, 204, 217, 0.3);
+        transform: scale(1.02);
+    }
+
+    /* --- HUD Elements --- */
+    .hud-corners {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 10;
+    }
+
+    .hud-corners::before,
+    .hud-corners::after {
+        content: '';
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        pointer-events: none;
+    }
+
+    .hud-corners::before {
+        top: 20px;
+        left: 20px;
+        border-top: 2px solid var(--cyber-blue);
+        border-left: 2px solid var(--cyber-blue);
+    }
+
+    .hud-corners::after {
+        bottom: 20px;
+        right: 20px;
+        border-bottom: 2px solid var(--cyber-blue);
+        border-right: 2px solid var(--cyber-blue);
+    }
+
+    .hud-scanline {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(to bottom, transparent, rgba(104, 204, 217, 0.2), transparent);
+        animation: hudScan 4s linear infinite;
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    @keyframes hudScan {
+        0% { top: 10%; opacity: 0; }
+        50% { opacity: 1; }
+        100% { top: 90%; opacity: 0; }
+    }
+
+    /* --- Individual HUD Extras --- */
+    .hud-data-grid {
+        position: absolute;
+        inset: 40px;
+        background-image: radial-gradient(var(--cyber-blue) 1px, transparent 1px);
+        background-size: 20px 20px;
+        opacity: 0.1;
+        mask-image: linear-gradient(to bottom, black, transparent);
+    }
+
+    .hud-scanning-line {
+        position: absolute;
+        inset: 30px;
+        border-left: 1px solid var(--cyber-blue);
+        animation: moveScan 3s ease-in-out infinite;
+        opacity: 0.3;
+    }
+
+    @keyframes moveScan {
+        0%, 100% { left: 10%; }
+        50% { left: 90%; }
+    }
+
+    .hud-target-lock::before,
+    .hud-target-lock::after {
+        content: '';
+        position: absolute;
+        width: 100px;
+        height: 100px;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+        border-radius: 50%;
+        animation: targetPulse 2s ease-out infinite;
+    }
+
+    @keyframes targetPulse {
+        0% { transform: scale(0.8); opacity: 0.8; }
+        100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    .hud-tech-ring {
+        position: absolute;
+        width: 250px;
+        height: 250px;
+        border: 1px dashed rgba(34, 211, 238, 0.2);
+        border-radius: 50%;
+        animation: slowRotate 20s linear infinite;
+    }
+
+    @keyframes slowRotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .hud-dna-helix {
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(251, 113, 133, 0.05) 10px, rgba(251, 113, 133, 0.05) 11px);
+        mask-image: radial-gradient(circle, black 50%, transparent 70%);
+    }
+
+    spline-viewer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: auto;
+        background: transparent !important;
+        mix-blend-mode: screen;
+        -webkit-mask-image: radial-gradient(circle, black 60%, transparent 95%);
+        mask-image: radial-gradient(circle, black 60%, transparent 95%);
+        z-index: 1;
+    }
+
+    .green-theme { border-color: rgba(16, 185, 129, 0.2); }
+    .purple-theme { border-color: rgba(99, 102, 241, 0.2); }
+    .blue-theme { border-color: rgba(0, 212, 255, 0.2); }
+    .gold-theme { border-color: rgba(245, 158, 11, 0.2); }
+    .cyan-theme { border-color: rgba(34, 211, 238, 0.2); }
+    .red-theme { border-color: rgba(244, 63, 94, 0.2); }
+
+    .orbit-container {
+        position: relative;
+        z-index: 5;
+        font-size: 10rem;
+        color: #10b981;
+        filter: drop-shadow(0 0 40px rgba(16, 185, 129, 0.6));
+        animation: pulseVisual 4s ease-in-out infinite;
+    }
+
+    .vault-container {
+        position: relative;
+        z-index: 5;
+        font-size: 10rem;
+        color: #818cf8;
+        filter: drop-shadow(0 0 40px rgba(129, 140, 248, 0.6));
+        animation: pulseVisual 4s ease-in-out infinite;
+    }
+
+    .network-pulse {
+        position: relative;
+        z-index: 5;
+        font-size: 10rem;
+        color: #00d4ff;
+        filter: drop-shadow(0 0 40px rgba(0, 212, 255, 0.6));
+    }
+
+    .shimmer-scanner {
+        position: relative;
+        z-index: 5;
+        font-size: 10rem;
+        color: #f59e0b;
+        filter: drop-shadow(0 0 40px rgba(245, 158, 11, 0.6));
+        animation: shimmerEffect 3s linear infinite;
+    }
+
+    .device-glow {
+        position: relative;
+        z-index: 5;
+        font-size: 10rem;
+        color: #22d3ee;
+        filter: drop-shadow(0 0 40px rgba(34, 211, 238, 0.6));
+        animation: pulseVisual 4s ease-in-out infinite;
+    }
+
+    .dna-double-helix {
+        position: relative;
+        z-index: 5;
+        font-size: 10rem;
+        color: #fb7185;
+        filter: drop-shadow(0 0 40px rgba(251, 113, 133, 0.6));
+    }
+
+    .network-pulse::after {
+        content: '';
+        position: absolute;
+        inset: -20px;
+        border: 2px solid rgba(0, 212, 255, 0.2);
+        border-radius: 50%;
+        animation: networkRipple 2s linear infinite;
+    }
+
+    @keyframes pulseVisual {
+        0%, 100% { transform: scale(1); opacity: 0.8; }
+        50% { transform: scale(1.05); opacity: 1; }
+    }
+
+    @keyframes networkRipple {
+        0% { transform: scale(0.5); opacity: 0; }
+        50% { opacity: 0.5; }
+        100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    @keyframes shimmerEffect {
+        0%, 100% { opacity: 0.1; filter: brightness(1); }
+        50% { opacity: 0.3; filter: brightness(1.5); }
+    }
+
+    .protocol-item i {
+        font-size: 1.2rem;
+    }
+
+    /* ─── Cyber Background Particles ─── */
+    .cyber-bg-particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+    }
+
+    .particle {
+        position: absolute;
+        background: var(--corp-blue);
+        border-radius: 50%;
+        animation: floatParticle linear infinite;
+    }
+
+    .particle.bubble {
+        background: transparent;
+        border: 1px solid rgba(26, 95, 158, 0.3);
+    }
+
+    @keyframes floatParticle {
+        0% { transform: translateY(100vh) scale(0); opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { transform: translateY(-100px) scale(1); opacity: 0; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ═══════════ LIVE WALLPAPER SYSTEM ═══════════ -->
+<div class="cyber-bg-particles" id="particle-container"></div>
+<script>
+    function createParticles() {
+        const container = document.getElementById('particle-container');
+        if (!container) return;
+        const count = 60;
+        for (let i = 0; i < count; i++) {
+            const particle = document.createElement('div');
+            const isBubble = Math.random() > 0.5;
+            particle.className = isBubble ? 'particle bubble' : 'particle';
+            const size = isBubble ? (Math.random() * 8 + 4) : (Math.random() * 3 + 1);
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${Math.random() * 100}vw`;
+            const duration = Math.random() * 15 + 10;
+            particle.style.animationDuration = `${duration}s`;
+            particle.style.animationDelay = `${Math.random() * 20}s`;
+            particle.style.opacity = Math.random() * 0.4 + 0.1;
+            container.appendChild(particle);
+        }
+    }
+    document.addEventListener('DOMContentLoaded', createParticles);
+</script>
+
+<section class="safety-hero">
+    <div class="container text-center reveal">
+        <div class="official-badge mb-4">
+            <i class="fas fa-shield-halved"></i>
+            Official Safety Guide
+        </div>
+        <h1 class="display-3 fw-bold mb-3" style="color: var(--deep-navy);">
+            Citizen Safety
+        </h1>
+        <p class="text-secondary lead mx-auto" style="max-width: 700px;">
+            Comprehensive guidelines and best practices to protect yourself and your family in the digital world.
+        </p>
+    </div>
+</section>
+
+<!-- Global Safety Sections Container -->
+<div class="safety-sections-wrapper">
+    <!-- Section 1: Digital Safety -->
+    <section class="safety-section reveal" id="digital-safety">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <div class="d-flex align-items-center gap-4 mb-4">
+                        <div class="icon-circle"
+                            style="background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);">
+                            <i class="fas fa-desktop fa-xl"></i>
+                        </div>
+                        <h2 class="text-navy fw-bold" style="font-size: 2.5rem; color: var(--deep-navy) !important;">Digital Identity <span
+                                class="text-cyber">Protection</span></h2>
+                    </div>
+                    <div class="safety-content-indent text-navy">
+                        <p class="text-secondary lead mb-5">Your online footprint is your resume to the world.
+                            Protecting it
+                            requires more than just a password; it requires a defensive mindset.</p>
+
+                        <div class="protocol-box mb-5">
+                            <h6 class="text-navy fw-bold mb-4 text-uppercase" style="letter-spacing: 2px;">Standard
+                                Protective Protocol:</h6>
+                            <div class="protocol-item d-flex gap-3 mb-4">
+                                <i class="fas fa-shield-check text-cyber mt-1"></i>
+                                <div>
+                                    <strong class="text-navy d-block mb-1">MFA Integration</strong>
+                                    <p class="text-secondary small mb-0">Enable Multi-Factor Authentication
+                                        (App-based) on all primary accounts.</p>
+                                </div>
+                            </div>
+                            <div class="protocol-item d-flex gap-3 mb-4">
+                                <i class="fas fa-shield-check text-cyber mt-1"></i>
+                                <div>
+                                    <strong class="text-navy d-block mb-1">Software Hardening</strong>
+                                    <p class="text-secondary small mb-0">Set your OS and critical applications to
+                                        "Auto-Update" to patch vulnerabilities.</p>
+                                </div>
+                            </div>
+                            <div class="protocol-item d-flex gap-3 mb-4">
+                                <i class="fas fa-shield-check text-cyber mt-1"></i>
+                                <div>
+                                    <strong class="text-navy d-block mb-1">Credential Management</strong>
+                                    <p class="text-secondary small mb-0">Utilize a premium password manager to
+                                        generate and store 16+ character passphrases.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="safety-visual-box green-theme shadow-lg overflow-hidden">
+                        <div class="hud-corners"></div>
+                        <div class="hud-scanline"></div>
+
+                        <div class="visual-rings">
+                            <div class="v-ring ring-1"></div>
+                            <div class="v-ring ring-2"></div>
+                        </div>
+
+                        <div class="orbit-container">
+                            <i class="fas fa-id-card-clip"
+                                style="font-family: 'Font Awesome 6 Free', 'Font Awesome 5 Free', sans-serif; font-weight: 900; color: #10b981;"></i>
+                        </div>
+
+                        <spline-viewer id="safety-spline" loading="lazy" hint="performance"
+                            url="https://prod.spline.design/6Wq1Q7n6vMGMqLIs/scene.splinecode" loading-anim-type="none"
+                            style="position: absolute; inset: 0; z-index: 1; opacity: 0.6; mix-blend-mode: plus-lighter;"></spline-viewer>
+
+                        <script>
+                            window.addEventListener('load', () => {
+                                const v = document.getElementById('safety-spline');
+                                const hideLogo = () => {
+                                    if (v && v.shadowRoot) {
+                                        const l = v.shadowRoot.querySelector('#logo');
+                                        if (l) l.style.display = 'none';
+                                    }
+                                };
+                                v.addEventListener('load', hideLogo);
+                                setTimeout(hideLogo, 2000);
+                            });
+                        </script>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Financial Safety -->
+    <section class="safety-section reveal" id="financial-safety" style="background: var(--cloud-white);">
+        <div class="container py-5">
+            <div class="row align-items-center g-5 flex-lg-row-reverse">
+                <div class="col-lg-6">
+                    <div class="d-flex align-items-center gap-4 mb-4">
+                        <div class="icon-circle"
+                            style="background: rgba(99, 102, 241, 0.1); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.2); box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);">
+                            <i class="fas fa-credit-card fa-xl"></i>
+                        </div>
+                        <h2 class="text-navy fw-bold" style="font-size: 2.5rem; color: var(--deep-navy) !important;">Financial Assets <span
+                                style="color: #818cf8;">Security</span></h2>
+                    </div>
+                    <div class="safety-content-indent text-navy">
+                        <p class="text-secondary lead mb-5">Digital banking and UPI have made transactions instant,
+                            but they also require instant alertness to prevent unauthorized transfers.</p>
+
+                        <div class="protocol-box mb-5">
+                            <h6 class="text-navy fw-bold mb-4 text-uppercase" style="letter-spacing: 2px;">
+                                Financial
+                                Defense Protocol:</h6>
+                            <div class="protocol-item d-flex gap-3 mb-4">
+                                <i class="fas fa-shield-check mt-1" style="color: #818cf8;"></i>
+                                <div>
+                                    <strong class="text-navy d-block mb-1">OTP Integrity</strong>
+                                    <p class="text-secondary small mb-0">Never share One-Time Passwords with anyone,
+                                        including individuals claiming to be bank officials.</p>
+                                </div>
+                            </div>
+                            <div class="protocol-item d-flex gap-3 mb-4">
+                                <i class="fas fa-shield-check mt-1" style="color: #818cf8;"></i>
+                                <div>
+                                    <strong class="text-navy d-block mb-1">UPI Vigilance</strong>
+                                    <p class="text-secondary small mb-0">Remember: You only enter your UPI PIN to
+                                        SEND
+                                        money, never to receive it.</p>
+                                </div>
+                            </div>
+                            <div class="protocol-item d-flex gap-3 mb-4">
+                                <i class="fas fa-shield-check mt-1" style="color: #818cf8;"></i>
+                                <div>
+                                    <strong class="text-navy d-block mb-1">Transaction Auditing</strong>
+                                    <p class="text-secondary small mb-0">Set up instant SMS/Email alerts and review
+                                        your bank statements weekly.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="safety-visual-box purple-theme">
+                        <div class="hud-corners"></div>
+                        <div class="hud-data-grid"></div>
+                        <div class="vault-container">
+                            <i class="fas fa-vault"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Network Safety -->
+    <section class="safety-section reveal" id="network-safety">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <div class="d-flex align-items-center gap-4 mb-4">
+                        <div class="icon-circle"
+                            style="background: rgba(0, 212, 255, 0.1); color: #00d4ff; border: 1px solid rgba(0, 212, 255, 0.2); box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);">
+                            <i class="fas fa-wifi fa-xl"></i>
+                        </div>
+                        <h2 class="text-navy fw-bold" style="font-size: 2.5rem; color: var(--deep-navy) !important;">Network Perimeter <span
+                                style="color: #00d4ff;">Defense</span></h2>
+                    </div>
+                    <div class="safety-content-indent text-navy">
+                        <p class="text-secondary lead mb-5">Your home Wi-Fi is the primary entry point for your
+                            smart
+                            devices. Secure the perimeter to prevent eavesdropping and data theft.</p>
+
+                        <div class="protocol-box mb-5">
+                            <h6 class="text-navy fw-bold mb-4 text-uppercase" style="letter-spacing: 2px;">Network
+                                Hardening Protocol:</h6>
+                            <div class="protocol-item d-flex gap-3 mb-4">
+                                <i class="fas fa-shield-check mt-1" style="color: #00d4ff;"></i>
+                                <div>
+                                    <strong class="text-navy d-block mb-1">Encryption Standard</strong>
+                                    <p class="text-secondary small mb-0">Use WPA3 or WPA2-AES encryption. Change
+                                        default
+                                        router admin credentials immediately.</p>
+                                </div>
+                            </div>
+                            <div class="protocol-item d-flex gap-3 mb-4">
+                                <i class="fas fa-shield-check mt-1" style="color: #00d4ff;"></i>
+                                <div>
+                                    <strong class="text-navy d-block mb-1">SSID Strategy</strong>
+                                    <p class="text-secondary small mb-0">Disable SSID broadcasting and use a generic
+                                        name
+                                        that doesn't reveal your identity or location.</p>
+                                </div>
+                            </div>
+                            <div class="protocol-item d-flex gap-3 mb-4">
+                                <i class="fas fa-shield-check mt-1" style="color: #00d4ff;"></i>
+                                <div>
+                                    <strong class="text-navy d-block mb-1">Secure Transit</strong>
+                                    <p class="text-secondary small mb-0">Avoid public Wi-Fi for sensitive tasks. Use
+                                        a
+                                        trusted VPN if connection is mandatory.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="safety-visual-box blue-theme">
+                        <div class="hud-corners"></div>
+                        <div class="hud-scanning-line"></div>
+                        <div class="network-pulse">
+                            <i class="fas fa-tower-broadcast"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Personal Safety -->
+    <section class="safety-section reveal" id="personal-safety" style="background: var(--cloud-white);">
+        <div class="container py-5">
+            <div class="row align-items-center g-5 flex-lg-row-reverse">
+                <div class="col-lg-6">
+                    <div class="d-flex align-items-center gap-4 mb-4">
+                        <div class="icon-circle"
+                            style="background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2); box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);">
+                            <i class="fas fa-user-shield fa-xl"></i>
+                        </div>
+                        <h2 class="text-navy fw-bold" style="font-size: 2.5rem; color: var(--deep-navy) !important;">Personal Data <span
+                                style="color: #f59e0b;">Privacy</span></h2>
+                    </div>
+                    <div class="safety-content-indent text-navy">
+                        <p class="text-secondary lead mb-5">Social engineering is the most common entry point for
+                            hackers.
+                            Protecting your personal information is as much about behavior as it is about
+                            technology.</p>
+
+                        <div class="protocol-box mb-5">
+                            <h6 class="text-navy fw-bold mb-4 text-uppercase" style="letter-spacing: 2px;">
+                                Behavioral
+                                Defense Protocol:</h6>
+                            <div class="protocol-item d-flex gap-3 mb-4">
+                                <i class="fas fa-shield-check mt-1" style="color: #f59e0b;"></i>
+                                <div>
+                                    <strong class="text-navy d-block mb-1">Information Siloing</strong>
+                                    <p class="text-secondary small mb-0">Avoid sharing sensitive details like
+                                        mothers maiden name or location on public social profiles.</p>
+                                </div>
+                            </div>
+                            <div class="protocol-item d-flex gap-3 mb-4">
+                                <i class="fas fa-shield-check mt-1" style="color: #f59e0b;"></i>
+                                <div>
+                                    <strong class="text-navy d-block mb-1">Stranger Vigilance</strong>
+                                    <p class="text-secondary small mb-0">Never accept friend requests from unknown
+                                        profiles. Verify identity of callers requesting data.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="safety-visual-box gold-theme">
+                        <div class="hud-corners"></div>
+                        <div class="hud-target-lock"></div>
+                        <div class="shimmer-scanner">
+                            <i class="fas fa-id-badge"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Device Protection -->
+    <section class="safety-section reveal" id="device-protection">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <div class="d-flex align-items-center gap-4 mb-4">
+                        <div class="icon-circle"
+                            style="background: rgba(34, 211, 238, 0.1); color: #22d3ee; border: 1px solid rgba(34, 211, 238, 0.2); box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);">
+                            <i class="fas fa-mobile-screen-button fa-xl"></i>
+                        </div>
+                        <h2 class="text-navy fw-bold" style="font-size: 2.5rem; color: var(--deep-navy) !important;">Hardware Integrity <span
+                                style="color: #22d3ee;">Shield</span></h2>
+                    </div>
+                    <div class="safety-content-indent text-navy">
+                        <p class="text-secondary lead mb-5">Your physical devices are the endpoints of your digital
+                            life.
+                            Hardening them ensures that even if stolen, your data remains encrypted.</p>
+
+                        <div class="protocol-box mb-5">
+                            <h6 class="text-navy fw-bold mb-4 text-uppercase" style="letter-spacing: 2px;">Hardware
+                                Hardening Protocol:</h6>
+                            <div class="protocol-item d-flex gap-3 mb-4">
+                                <i class="fas fa-shield-check mt-1" style="color: #22d3ee;"></i>
+                                <div>
+                                    <strong class="text-navy d-block mb-1">Disk Encryption</strong>
+                                    <p class="text-secondary small mb-0">Enable BitLocker or FileVault. Mobile
+                                        devices are encrypted by default if using a passcode.</p>
+                                </div>
+                            </div>
+                            <div class="protocol-item d-flex gap-3 mb-4">
+                                <i class="fas fa-shield-check mt-1" style="color: #22d3ee;"></i>
+                                <div>
+                                    <strong class="text-navy d-block mb-1">Biometric Locks</strong>
+                                    <p class="text-secondary small mb-0">Use Fingerprint or Face ID for
+                                        authentication. Ensure your PIN is a random 6+ digit number.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="safety-visual-box cyan-theme">
+                        <div class="hud-corners"></div>
+                        <div class="hud-tech-ring"></div>
+                        <div class="device-glow">
+                            <i class="fas fa-microchip"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 6: Identity Shield -->
+    <section class="safety-section reveal" id="identity-shield" style="background: var(--cloud-white);">
+        <div class="container py-5">
+            <div class="row align-items-center g-5 flex-lg-row-reverse">
+                <div class="col-lg-6">
+                    <div class="d-flex align-items-center gap-4 mb-4">
+                        <div class="icon-circle"
+                            style="background: rgba(244, 63, 94, 0.1); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.2); box-shadow: 0 0 20px rgba(244, 63, 94, 0.2);">
+                            <i class="fas fa-id-card-clip fa-xl"></i>
+                        </div>
+                        <h2 class="text-navy fw-bold" style="font-size: 2.5rem; color: var(--deep-navy) !important;">Identity Document <span
+                                style="color: #fb7185;">Shield</span></h2>
+                    </div>
+                    <div class="safety-content-indent text-navy">
+                        <p class="text-secondary lead mb-5">Your Aadhaar and PAN are the keys to your legal and
+                            financial
+                            existence. Securing them is paramount to preventing loan frauds and impersonation.</p>
+
+                        <div class="protocol-box mb-5">
+                            <h6 class="text-navy fw-bold mb-4 text-uppercase" style="letter-spacing: 2px;">Identity
+                                Protection Protocol:</h6>
+                            <div class="protocol-item d-flex gap-3 mb-4">
+                                <i class="fas fa-shield-check mt-1" style="color: #fb7185;"></i>
+                                <div>
+                                    <strong class="text-navy d-block mb-1">Biometric Locking</strong>
+                                    <p class="text-secondary small mb-0">Use the mAdhaar app to lock your
+                                        biometrics. Unlock them only when you need to authenticate.</p>
+                                </div>
+                            </div>
+                            <div class="protocol-item d-flex gap-3 mb-4">
+                                <i class="fas fa-shield-check mt-1" style="color: #fb7185;"></i>
+                                <div>
+                                    <strong class="text-navy d-block mb-1">E-KYC Auditing</strong>
+                                    <p class="text-secondary small mb-0">Periodically check your Aadhaar
+                                        authentication history for unknown logins.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="safety-visual-box red-theme">
+                        <div class="hud-corners"></div>
+                        <div class="hud-dna-helix"></div>
+                        <div class="dna-double-helix">
+                            <i class="fas fa-fingerprint"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ═══════════ ACCORDION SECTION ═══════════ -->
+<section class="safety-section reveal" id="incident-response">
+    <div class="container py-5">
+        <div class="steps-container">
+            <div class="steps-header text-center mb-5">
+                <div class="step-badge">
+                    <i class="fas fa-bolt fa-2x"></i>
+                </div>
+                <h2 class="display-5 fw-bold mb-3 text-navy">Immediate Steps if Compromised</h2>
+                <p class="text-secondary">Follow these crucial steps to mitigate damage and secure your digital
+                    presence.</p>
+            </div>
+
+            <div class="accordion" id="safetyAccordion">
+                <!-- Step 1 -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#step1">
+                            <span class="step-number">1</span>
+                            Disconnect & Isolate
+                        </button>
+                    </h2>
+                    <div id="step1" class="accordion-collapse collapse show" data-bs-parent="#safetyAccordion">
+                        <div class="accordion-body">
+                            <div class="checklist-title">
+                                <i class="fas fa-shield-halved text-cyber"></i>
+                                Critical Safety Checklist:
+                            </div>
+                            <div class="checklist-grid">
+                                <div class="check-list-item"><i class="fas fa-circle-check"></i> Turn off Wi-Fi &
+                                    Mobile
+                                    Data immediately</div>
+                                <div class="check-list-item"><i class="fas fa-circle-check"></i> Do NOT restart the
+                                    device (preserves evidence)</div>
+                                <div class="check-list-item"><i class="fas fa-circle-check"></i> Unplug Ethernet
+                                    cables
+                                    from the machine</div>
+                                <div class="check-list-item"><i class="fas fa-circle-check"></i> Isolate from shared
+                                    home networks</div>
+                                <div class="check-list-item"><i class="fas fa-circle-check"></i> Enable Airplane
+                                    Mode on
+                                    mobile devices</div>
+                                <div class="check-list-item"><i class="fas fa-circle-check"></i> Disconnect external
+                                    hard drives/USBs</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#step2">
+                            <span class="step-number">2</span>
+                            Secure Accounts
+                        </button>
+                    </h2>
+                    <div id="step2" class="accordion-collapse collapse" data-bs-parent="#safetyAccordion">
+                        <div class="accordion-body">
+                            <div class="checklist-title">
+                                <i class="fas fa-user-lock text-cyber"></i>
+                                Account Hardening Steps:
+                            </div>
+                            <div class="checklist-grid">
+                                <div class="check-list-item"><i class="fas fa-lock"></i> Change Email & Banking
+                                    passwords first</div>
+                                <div class="check-list-item"><i class="fas fa-lock"></i> Logout from all active
+                                    sessions
+                                    remotely</div>
+                                <div class="check-list-item"><i class="fas fa-lock"></i> Use unique 12+ character
+                                    passphrases</div>
+                                <div class="check-list-item"><i class="fas fa-lock"></i> Check for unknown recovery
+                                    emails</div>
+                                <div class="check-list-item"><i class="fas fa-lock"></i> Setup physical 2FA keys if
+                                    available</div>
+                                <div class="check-list-item"><i class="fas fa-lock"></i> Enable App-based 2FA
+                                    immediately</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#step3">
+                            <span class="step-number">3</span>
+                            Report Incident
+                        </button>
+                    </h2>
+                    <div id="step3" class="accordion-collapse collapse" data-bs-parent="#safetyAccordion">
+                        <div class="accordion-body">
+                            <div class="checklist-title">
+                                <i class="fas fa-file-signature text-cyber"></i>
+                                Reporting & Evidence:
+                            </div>
+                            <div class="checklist-grid">
+                                <div class="check-list-item"><i class="fas fa-file-lines"></i> Keep logs of all
+                                    suspicious transactions</div>
+                                <div class="check-list-item"><i class="fas fa-file-lines"></i> Email
+                                    cybercrime.gov.in
+                                    with artifacts</div>
+                                <div class="check-list-item"><i class="fas fa-file-lines"></i> Screenshot threats
+                                    and IP
+                                    address logs</div>
+                                <div class="check-list-item"><i class="fas fa-file-lines"></i> Request bank to
+                                    freeze
+                                    sensitive cards</div>
+                                <div class="check-list-item"><i class="fas fa-file-lines"></i> Call National
+                                    Helpline at
+                                    1930</div>
+                                <div class="check-list-item"><i class="fas fa-file-lines"></i> Notify local Cyber
+                                    Police
+                                    Station</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Safety Fallback: ensure all reveals become visible -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+            document.querySelectorAll('.reveal:not(.active), .reveal-left:not(.active), .reveal-right:not(.active), .reveal-scale:not(.active), .stagger-container:not(.active)').forEach(el => {
+                el.classList.add('active');
+            });
+        }, 3000);
+    });
+</script>
+{% endblock %}

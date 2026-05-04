@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Financial Risk Audit - CyberSafe{% endblock %}
+
+{% block content %}
+<section class="cyber-section min-vh-100 d-flex align-items-center py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <!-- Simple Header -->
+                <div class="mb-5 reveal">
+                    <div class="cyber-badge mb-3 mx-auto" style="border-color: #22c55e; color: #22c55e;">
+                        <i class="fa-solid fa-vault me-2 pulse-green"></i> Monetary Assets Guardian
+                    </div>
+                    <h1 class="display-4 fw-bold text-white mb-3">Financial <span style="color: #22c55e;">Risk Audit</span></h1>
+                    <p class="text-secondary lead mx-auto" style="max-width: 600px;">
+                        Protect your money from dark web card dumps and unauthorized credit lines. Monitor your financial identity before it's too late.
+                    </p>
+                </div>
+
+                <!-- Action Card -->
+                <div class="search-container mb-5 reveal">
+                    <div class="utility-card p-5 rounded-4 text-center" style="background: rgba(5, 15, 10, 0.6); border: 1px solid rgba(34, 197, 94, 0.1); backdrop-filter: blur(20px);">
+                        <div class="mb-4">
+                            <i class="fa-solid fa-money-check-dollar display-4" style="color: #22c55e; opacity: 0.8;"></i>
+                        </div>
+                        <h4 class="text-white fw-bold mb-4">Financial Intelligence Protocol</h4>
+                        <div class="d-flex flex-column gap-3 mb-4 text-start mx-auto" style="max-width: 450px;">
+                            <div class="d-flex gap-3 align-items-center p-3 rounded-3" style="background: rgba(255,255,255,0.03);">
+                                <span class="badge bg-success rounded-circle p-2" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;">1</span>
+                                <span class="text-secondary small">Audit bank statements for ₹1-10 "test" charges</span>
+                            </div>
+                            <div class="d-flex gap-3 align-items-center p-3 rounded-3" style="background: rgba(255,255,255,0.03);">
+                                <span class="badge bg-success rounded-circle p-2" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;">2</span>
+                                <span class="text-secondary small">Pull official CIBIL report for unauthorized loans</span>
+                            </div>
+                            <div class="d-flex gap-3 align-items-center p-3 rounded-3" style="background: rgba(255,255,255,0.03);">
+                                <span class="badge bg-success rounded-circle p-2" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;">3</span>
+                                <span class="text-secondary small">Keep international usage & BNPL services disabled</span>
+                            </div>
+                        </div>
+                        <a href="https://www.cibil.com/" target="_blank" class="btn-minimal green w-100 py-3">
+                            <span>Pull Credit Report</span>
+                            <i class="fa-solid fa-magnifying-glass-dollar small"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Recovery Tip -->
+                <div class="reveal mt-5">
+                    <p class="text-muted small"><i class="fa-solid fa-phone-slash me-2"></i><b>Emergency:</b> If money is stolen, call <b>1930</b> immediately to freeze the scammer's bank account.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .btn-minimal.green {
+        background: #22c55e;
+        color: black;
+        border: none;
+        border-radius: 14px;
+        padding: 10px 25px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        transition: all 0.2s ease;
+    }
+    .btn-minimal.green:hover {
+        background: #16a34a;
+        transform: scale(1.02);
+    }
+    .pulse-green { animation: pulseGreen 2s infinite; }
+    @keyframes pulseGreen { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+</style>
+{% endblock %}

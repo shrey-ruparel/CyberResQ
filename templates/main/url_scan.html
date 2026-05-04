@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}URL Security Scan - CyberSafe{% endblock %}
+
+{% block content %}
+<section class="cyber-section min-vh-100 d-flex align-items-center py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <!-- Simple Header -->
+                <div class="mb-5 reveal">
+                    <div class="cyber-badge mb-3 mx-auto" style="border-color: #3b82f6; color: #3b82f6;">
+                        <i class="fa-solid fa-shield-halved me-2"></i> URL Security Intelligence
+                    </div>
+                    <h1 class="display-4 fw-bold text-white mb-3">Scan suspicious <span class="text-primary">links</span></h1>
+                    <p class="text-secondary lead mx-auto" style="max-width: 600px;">
+                        Paste any URL below to analyze it for phishing, malware, and deceptive redirects in seconds.
+                    </p>
+                </div>
+
+                <!-- Simple Input Area -->
+                <!-- Simple Input Area -->
+                <form id="urlForm" class="search-container mb-5 reveal" onsubmit="event.preventDefault(); scanURL();">
+                    <div class="input-group-minimal">
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-link"></i>
+                            <input type="url" id="urlInput" placeholder="Paste link here (e.g. http://bit.ly/...)" autocomplete="off" required>
+                        </div>
+                        <button type="submit" id="urlScanBtn" class="btn-minimal">
+                            <span>Scan Link</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <div id="urlError" class="text-danger small mt-3" style="display:none;"></div>
+                </form>
+
+                <!-- Simple Loading -->
+                <div id="urlLoading" style="display:none;" class="py-4">
+                    <div class="spinner-custom mb-3"></div>
+                    <p class="text-secondary small">Consulting global threat databases...</p>
+                </div>
+
+                <!-- Simple Results -->
+                <div id="urlResultsArea" style="display:none;" class="reveal">
+                    <div class="result-card p-4 rounded-4 mb-4">
+                        <div id="urlStatusBanner" class="mb-4"></div>
+                        
+                        <div class="row g-3">
+                            <div class="col-6 col-md-3">
+                                <div class="metric-box">
+                                    <div class="metric-label">Risk Score</div>
+                                    <div id="urlScoreVal" class="metric-value">0</div>
+                                    <div id="urlScoreLabel" class="metric-sub fw-bold">SAFE</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="metric-box">
+                                    <div class="metric-label">Threat Level</div>
+                                    <div id="urlThreatLevel" class="metric-value" style="font-size: 1.5rem; line-height: 2rem;">Low</div>
+                                    <div class="metric-sub">Real-time</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="metric-box">
+                                    <div class="metric-label">Domain Age</div>
+                                    <div id="urlDomainAge" class="metric-value" style="font-size: 1.5rem; line-height: 2rem;">--</div>
+                                    <div id="urlDomainRisk" class="metric-sub fw-bold">--</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="metric-box">
+                                    <div class="metric-label">SSL Cert</div>
+                                    <div id="urlSSLStatus" class="metric-value" style="font-size: 1.5rem; line-height: 2rem;">--</div>
+                                    <div id="urlSSLIssuer" class="metric-sub text-truncate" style="max-width: 100%;">--</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="indicators-section text-start mt-4">
+                            <div class="section-heading"><i class="fa-solid fa-list-check me-2"></i>Security Insights</div>
+                            <div id="reasonsContent"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .input-group-minimal {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        display: flex;
+        padding: 8px;
+        gap: 10px;
+        transition: all 0.3s ease;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .input-group-minimal:focus-within {
+        border-color: #3b82f6;
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .input-wrapper {
+        display: flex;
+        align-items: center;
+        flex-grow: 1;
+        padding-left: 20px;
+        gap: 15px;
+    }
+
+    .input-wrapper i {
+        color: #3b82f6;
+        font-size: 1.2rem;
+    }
+
+    .input-wrapper input {
+        background: transparent;
+        border: none;
+        color: white;
+        width: 100%;
+        padding: 12px 0;
+        font-size: 1.1rem;
+        outline: none;
+    }
+
+    .btn-minimal {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        border-radius: 14px;
+        padding: 10px 25px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-minimal:hover {
+        background: #2563eb;
+        transform: scale(1.02);
+    }
+
+    .btn-minimal:active {
+        transform: scale(0.98);
+    }
+
+    .spinner-custom {
+        width: 40px;
+        height: 40px;
+        border: 3px solid rgba(59, 130, 246, 0.1);
+        border-top-color: #3b82f6;
+        border-radius: 50%;
+        margin: 0 auto;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .result-card {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+    }
+
+    .metric-box {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(59, 130, 246, 0.12);
+        border-top: 2px solid #3b82f6;
+        border-radius: 16px;
+        padding: 22px 20px;
+        text-align: center;
+        height: 100%;
+    }
+
+    .metric-box .metric-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(59, 130, 246, 0.7);
+        margin-bottom: 10px;
+    }
+
+    .metric-box .metric-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #fff;
+        line-height: 1.1;
+        margin-bottom: 4px;
+    }
+
+    .metric-box .metric-sub {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .indicators-section {
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        margin-top: 20px;
+        padding-top: 20px;
+    }
+
+    .section-heading {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #3b82f6;
+        margin-bottom: 12px;
+    }
+
+    .insight-item {
+        background: rgba(59, 130, 246, 0.05);
+        border-left: 3px solid #3b82f6;
+        padding: 11px 15px;
+        border-radius: 0 8px 8px 0;
+        font-size: 0.88rem;
+        color: rgba(255, 255, 255, 0.75);
+        margin-bottom: 8px;
+    }
+
+    @media (max-width: 576px) {
+        .input-group-minimal {
+            flex-direction: column;
+            background: transparent;
+            border: none;
+            padding: 0;
+        }
+        .input-wrapper {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            margin-bottom: 10px;
+        }
+        .btn-minimal {
+            width: 100%;
+            justify-content: center;
+            padding: 15px;
+        }
+    }
+</style>
+
+<script>
+async function scanURL() {
+    const input = document.getElementById('urlInput');
+    const url = input.value.trim();
+    const errorDiv = document.getElementById('urlError');
+    const loadingDiv = document.getElementById('urlLoading');
+    const scanBtn = document.getElementById('urlScanBtn');
+    const resultsArea = document.getElementById('urlResultsArea');
+
+    if (!url) {
+        errorDiv.textContent = 'Please enter a URL to scan.';
+        errorDiv.style.display = 'block';
+        return;
+    }
+
+    errorDiv.style.display = 'none';
+    loadingDiv.style.display = 'block';
+    scanBtn.disabled = true;
+    resultsArea.style.display = 'none';
+
+    try {
+        const response = await fetch('{% url "api_analyze_url" %}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+            body: JSON.stringify({ url })
+        });
+        const data = await response.json();
+        
+        loadingDiv.style.display = 'none';
+        scanBtn.disabled = false;
+        
+        if (data.error) {
+            errorDiv.textContent = data.error;
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        const verdict = data.verdict;
+        resultsArea.style.display = 'block';
+
+        const banner = document.getElementById('urlStatusBanner');
+        const scoreVal = document.getElementById('urlScoreVal');
+        const scoreLabel = document.getElementById('urlScoreLabel');
+        const threatLevel = document.getElementById('urlThreatLevel');
+        const domainAge = document.getElementById('urlDomainAge');
+        const domainRisk = document.getElementById('urlDomainRisk');
+        const sslStatus = document.getElementById('urlSSLStatus');
+        const sslIssuer = document.getElementById('urlSSLIssuer');
+        const reasonsContent = document.getElementById('reasonsContent');
+
+        scoreVal.textContent = verdict.score;
+        threatLevel.textContent = verdict.score >= 70 ? 'High' : verdict.score >= 40 ? 'Medium' : 'Low';
+        
+        // Populate Domain Info
+        if (data.whois && data.whois.age_days !== undefined) {
+            domainAge.textContent = data.whois.age_days + ' d';
+            domainRisk.textContent = data.whois.risk === 'high' ? 'NEW DOMAIN' : (data.whois.risk === 'medium' ? 'RECENT' : 'ESTABLISHED');
+            domainRisk.style.color = data.whois.risk === 'high' ? '#ef4444' : (data.whois.risk === 'medium' ? '#f59e0b' : '#10b981');
+        }
+
+        // Populate SSL Info
+        if (data.ssl) {
+            sslStatus.textContent = data.ssl.valid ? 'Valid' : 'Invalid';
+            sslStatus.style.color = data.ssl.valid ? '#10b981' : '#ef4444';
+            sslIssuer.textContent = data.ssl.issuer || 'Unknown CA';
+        }
+        
+        if (verdict.color === 'red') {
+            banner.innerHTML = `<div class="d-flex align-items-center gap-3 p-3 rounded-4" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2);">
+                <i class="fa-solid fa-circle-xmark text-danger h3 mb-0"></i>
+                <div class="text-start">
+                    <h5 class="text-danger fw-bold mb-0">Dangerous Link</h5>
+                    <p class="text-secondary small mb-0">${verdict.summary}</p>
+                </div>
+            </div>`;
+            scoreLabel.textContent = 'HIGH RISK';
+            scoreLabel.style.color = '#ef4444';
+        } else if (verdict.color === 'orange') {
+            banner.innerHTML = `<div class="d-flex align-items-center gap-3 p-3 rounded-4" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2);">
+                <i class="fa-solid fa-circle-exclamation text-warning h3 mb-0"></i>
+                <div class="text-start">
+                    <h5 class="text-warning fw-bold mb-0">Suspicious Link</h5>
+                    <p class="text-secondary small mb-0">${verdict.summary}</p>
+                </div>
+            </div>`;
+            scoreLabel.textContent = 'CAUTION';
+            scoreLabel.style.color = '#f59e0b';
+        } else {
+            banner.innerHTML = `<div class="d-flex align-items-center gap-3 p-3 rounded-4" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2);">
+                <i class="fa-solid fa-circle-check text-success h3 mb-0"></i>
+                <div class="text-start">
+                    <h5 class="text-success fw-bold mb-0">Clean Link</h5>
+                    <p class="text-secondary small mb-0">${verdict.summary}</p>
+                </div>
+            </div>`;
+            scoreLabel.textContent = 'SAFE';
+            scoreLabel.style.color = '#10b981';
+        }
+
+        reasonsContent.innerHTML = (verdict.reasons || []).map(r => `
+            <div class="insight-item">
+                ${r}
+            </div>
+        `).join('') || '<p class="text-muted small">No specific threat indicators found.</p>';
+
+    } catch (err) {
+        loadingDiv.style.display = 'none';
+        scanBtn.disabled = false;
+        errorDiv.textContent = 'Analysis failed. Please check your connection.';
+        errorDiv.style.display = 'block';
+    }
+}
+
+</script>
+{% endblock %}

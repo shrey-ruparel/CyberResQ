@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Aadhaar Identity Audit - CyberSafe{% endblock %}
+
+{% block content %}
+<section class="cyber-section min-vh-100 d-flex align-items-center py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <!-- Simple Header -->
+                <div class="mb-5 reveal">
+                    <div class="cyber-badge mb-3 mx-auto" style="border-color: #ef4444; color: #ef4444;">
+                        <i class="fa-solid fa-id-card-clip me-2 pulse-red"></i> Biometric Integrity Monitor
+                    </div>
+                    <h1 class="display-4 fw-bold text-white mb-3">Aadhaar <span style="color: #ef4444;">Risk Signals</span></h1>
+                    <p class="text-secondary lead mx-auto" style="max-width: 600px;">
+                        Secure your biometric identity. Monitor unauthorized authentication attempts and lock your fingerprints against AePS fraud.
+                    </p>
+                </div>
+
+                <!-- Action Card -->
+                <div class="search-container mb-5 reveal">
+                    <div class="utility-card p-5 rounded-4 text-center" style="background: rgba(15, 5, 5, 0.6); border: 1px solid rgba(239, 68, 68, 0.1); backdrop-filter: blur(20px);">
+                        <div class="mb-4">
+                            <i class="fa-solid fa-fingerprint display-4" style="color: #ef4444; opacity: 0.8;"></i>
+                        </div>
+                        <h4 class="text-white fw-bold mb-4">Official Verification Flow</h4>
+                        <div class="d-flex flex-column gap-3 mb-4 text-start mx-auto" style="max-width: 450px;">
+                            <div class="d-flex gap-3 align-items-center p-3 rounded-3" style="background: rgba(255,255,255,0.03);">
+                                <span class="badge bg-danger rounded-circle p-2" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;">1</span>
+                                <span class="text-secondary small">Access the MyAadhaar Portal</span>
+                            </div>
+                            <div class="d-flex gap-3 align-items-center p-3 rounded-3" style="background: rgba(255,255,255,0.03);">
+                                <span class="badge bg-danger rounded-circle p-2" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;">2</span>
+                                <span class="text-secondary small">Audit your Authentication History</span>
+                            </div>
+                            <div class="d-flex gap-3 align-items-center p-3 rounded-3" style="background: rgba(255,255,255,0.03);">
+                                <span class="badge bg-danger rounded-circle p-2" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;">3</span>
+                                <span class="text-secondary small">Enable Biometric Lock for 100% safety</span>
+                            </div>
+                        </div>
+                        <a href="https://myaadhaar.uidai.gov.in/" target="_blank" class="btn-minimal red w-100 py-3">
+                            <span>Open MyAadhaar Portal</span>
+                            <i class="fa-solid fa-external-link small"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Prevention Quick Tip -->
+                <div class="reveal mt-5">
+                    <p class="text-muted small"><i class="fa-solid fa-circle-info me-2"></i><b>Pro Tip:</b> Locking your biometrics via UIDAI prevents all AePS-based bank withdrawals.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .btn-minimal.red {
+        background: #ef4444;
+        color: white;
+        border: none;
+        border-radius: 14px;
+        padding: 10px 25px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        transition: all 0.2s ease;
+    }
+    .btn-minimal.red:hover {
+        background: #dc2626;
+        transform: scale(1.02);
+    }
+    .pulse-red { animation: pulseRed 2s infinite; }
+    @keyframes pulseRed { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+</style>
+{% endblock %}

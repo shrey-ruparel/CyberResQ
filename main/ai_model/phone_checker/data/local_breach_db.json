@@ -1,0 +1,288 @@
+{
+    "+919812345670": [
+        {
+            "name": "Instagram Data Leak",
+            "domain": "instagram.com",
+            "date": "2021-03-15",
+            "data_classes": [
+                "Usernames",
+                "Phone numbers",
+                "Emails"
+            ]
+        }
+    ],
+    "+919823456781": [
+        {
+            "name": "Twitter Scrape",
+            "domain": "twitter.com",
+            "date": "2022-01-10",
+            "data_classes": [
+                "Emails",
+                "Usernames",
+                "Followers"
+            ]
+        },
+        {
+            "name": "Truecaller Leak",
+            "domain": "truecaller.com",
+            "date": "2020-05-01",
+            "data_classes": [
+                "Phone numbers",
+                "Names",
+                "Carrier Info"
+            ]
+        }
+    ],
+    "+919834567892": [
+        {
+            "name": "Zomato Breach",
+            "domain": "zomato.com",
+            "date": "2020-02-20",
+            "data_classes": [
+                "Emails",
+                "Passwords",
+                "Phone numbers"
+            ]
+        }
+    ],
+    "+919845678903": [
+        {
+            "name": "Swiggy Exposure",
+            "domain": "swiggy.com",
+            "date": "2021-11-05",
+            "data_classes": [
+                "Names",
+                "Phone numbers",
+                "Addresses"
+            ]
+        },
+        {
+            "name": "BigBasket",
+            "domain": "bigbasket.com",
+            "date": "2020-10-01",
+            "data_classes": [
+                "Phone numbers",
+                "Names",
+                "Passwords",
+                "Addresses"
+            ]
+        }
+    ],
+    "+919856789014": [
+        {
+            "name": "Flipkart Data Leak",
+            "domain": "flipkart.com",
+            "date": "2020-08-12",
+            "data_classes": [
+                "Emails",
+                "Names",
+                "Phone numbers"
+            ]
+        }
+    ],
+    "+918369377678": [],
+    "+919867890125": [
+        {
+            "name": "Amazon India Breach",
+            "domain": "amazon.in",
+            "date": "2021-07-18",
+            "data_classes": [
+                "Emails",
+                "Addresses",
+                "Names"
+            ]
+        },
+        {
+            "name": "Paytm Data Leak",
+            "domain": "paytm.com",
+            "date": "2020-09-30",
+            "data_classes": [
+                "Phone numbers",
+                "Transaction Data"
+            ]
+        }
+    ],
+    "+919878901236": [
+        {
+            "name": "PhonePe Exposure",
+            "domain": "phonepe.com",
+            "date": "2021-04-09",
+            "data_classes": [
+                "Phone numbers",
+                "UPI IDs"
+            ]
+        }
+    ],
+    "+919889012347": [
+        {
+            "name": "Uber Breach",
+            "domain": "uber.com",
+            "date": "2019-11-11",
+            "data_classes": [
+                "Phone numbers",
+                "Trip Data"
+            ]
+        },
+        {
+            "name": "Ola Cabs Leak",
+            "domain": "olacabs.com",
+            "date": "2021-08-01",
+            "data_classes": [
+                "Phone numbers",
+                "Locations"
+            ]
+        }
+    ],
+    "+919890123458": [
+        {
+            "name": "IRCTC Data Leak",
+            "domain": "irctc.co.in",
+            "date": "2020-07-10",
+            "data_classes": [
+                "Names",
+                "Phone numbers",
+                "Emails"
+            ]
+        }
+    ],
+    "+919901234569": [
+        {
+            "name": "Airtel Exposure",
+            "domain": "airtel.in",
+            "date": "2021-02-18",
+            "data_classes": [
+                "Phone numbers",
+                "KYC Data"
+            ]
+        },
+        {
+            "name": "Jio Leak",
+            "domain": "jio.com",
+            "date": "2020-12-12",
+            "data_classes": [
+                "Phone numbers",
+                "Names"
+            ]
+        }
+    ],
+    "+919912345670": [
+        {
+            "name": "Vodafone Idea Breach",
+            "domain": "vi.in",
+            "date": "2021-03-25",
+            "data_classes": [
+                "Phone numbers",
+                "Addresses"
+            ]
+        }
+    ],
+    "+919923456781": [
+        {
+            "name": "BSNL Leak",
+            "domain": "bsnl.co.in",
+            "date": "2020-11-19",
+            "data_classes": [
+                "Phone numbers",
+                "Emails"
+            ]
+        }
+    ],
+    "+918850611287": [],
+    "+919934567892": [
+        {
+            "name": "Byju's Data Leak",
+            "domain": "byjus.com",
+            "date": "2021-06-30",
+            "data_classes": [
+                "Student Names",
+                "Phone numbers"
+            ]
+        }
+    ],
+    "+919945678903": [
+        {
+            "name": "Unacademy Exposure",
+            "domain": "unacademy.com",
+            "date": "2022-01-15",
+            "data_classes": [
+                "Emails",
+                "Names"
+            ]
+        },
+        {
+            "name": "Coursera Leak",
+            "domain": "coursera.org",
+            "date": "2020-05-05",
+            "data_classes": [
+                "Emails",
+                "Course Data"
+            ]
+        }
+    ],
+    "+919956789014": [
+        {
+            "name": "Netflix Leak",
+            "domain": "netflix.com",
+            "date": "2020-03-03",
+            "data_classes": [
+                "Emails",
+                "Subscription Data"
+            ]
+        }
+    ],
+    "+918369301550": [],
+    "+919967890125": [
+        {
+            "name": "Hotstar Data Exposure",
+            "domain": "hotstar.com",
+            "date": "2021-09-09",
+            "data_classes": [
+                "Emails",
+                "Phone numbers"
+            ]
+        }
+    ],
+    "+919978901236": [
+        {
+            "name": "Spotify Breach",
+            "domain": "spotify.com",
+            "date": "2020-04-04",
+            "data_classes": [
+                "Emails",
+                "Usernames"
+            ]
+        },
+        {
+            "name": "Zoom Leak",
+            "domain": "zoom.us",
+            "date": "2020-06-06",
+            "data_classes": [
+                "Emails",
+                "Meeting Data"
+            ]
+        }
+    ],
+    "+919989012347": [
+        {
+            "name": "Slack Exposure",
+            "domain": "slack.com",
+            "date": "2021-07-07",
+            "data_classes": [
+                "Emails",
+                "Workspaces"
+            ]
+        }
+    ],
+    "+919990123458": [
+        {
+            "name": "Dropbox Breach",
+            "domain": "dropbox.com",
+            "date": "2019-08-08",
+            "data_classes": [
+                "Emails",
+                "Passwords"
+            ]
+        }
+    ],
+    "+919920441944": []
+}

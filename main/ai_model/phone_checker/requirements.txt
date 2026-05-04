@@ -1,0 +1,6 @@
+flask==3.0.2
+phonenumbers==8.13.31
+requests==2.31.0
+beautifulsoup4==4.12.3
+groq==0.4.2
+python-dotenv==1.0.1

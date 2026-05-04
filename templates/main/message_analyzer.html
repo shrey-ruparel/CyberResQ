@@ -1,0 +1,556 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Message Analyzer - CyberSafe{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root {
+    --blue: #1a56e8;
+    --red: #dc2626;
+    --orange: #f97316;
+    --green: #16a34a;
+    --bg: #f0f4ff;
+    --white: #ffffff;
+    --border: #e2e8f0;
+    --text-dark: #0f172a;
+    --text-mid: #334155;
+    --text-muted: #64748b;
+    --text-faint: #94a3b8;
+  }
+
+  /* Override the dark body from base */
+  body {
+    background: var(--bg) !important;
+    color: var(--text-dark) !important;
+  }
+
+  /* ── Main ── */
+  .ma-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 56px 40px 80px;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .hero h1 {
+    font-family: 'Sora', sans-serif;
+    font-weight: 800;
+    font-size: 58px;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    color: var(--text-dark);
+    margin-bottom: 14px;
+  }
+  .hero h1 .accent { color: var(--blue); }
+  .hero p {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  /* ── Layout ── */
+  .panels {
+    display: flex;
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  /* ── Chat Panel ── */
+  .chat-panel {
+    flex: 0 0 460px;
+    background: var(--white);
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .chat-messages {
+    padding: 24px 20px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .msg { display: flex; }
+  .msg.user { justify-content: flex-end; }
+  .msg.bot  { justify-content: flex-start; }
+  .bubble {
+    max-width: 82%;
+    padding: 11px 15px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .msg.user .bubble {
+    background: var(--blue);
+    color: #fff;
+    border-radius: 16px 16px 4px 16px;
+  }
+  .msg.bot .bubble {
+    background: #f1f5f9;
+    color: var(--text-mid);
+    border-radius: 16px 16px 16px 4px;
+  }
+  .msg.bot .bubble.typing { color: var(--text-faint); }
+
+  .chat-divider { height: 1px; background: var(--border); flex-shrink: 0; }
+
+  .chat-input-area { padding: 16px 20px; }
+  .chat-input-area textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text-dark);
+    resize: none;
+    outline: none;
+    margin-bottom: 12px;
+    background: #fafcff;
+    transition: border-color 0.2s;
+  }
+  .chat-input-area textarea:focus { border-color: var(--blue); }
+  .chat-input-area textarea::placeholder { color: var(--text-faint); }
+  .btn-row { display: flex; justify-content: flex-end; }
+  .btn-analyze {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+  }
+  .btn-analyze:hover { background: #1444c4; }
+  .btn-analyze:disabled { background: #93c5fd; cursor: not-allowed; }
+
+  /* ── Results Panel ── */
+  .results-panel {
+    flex: 1;
+    background: var(--white);
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    padding: 28px;
+  }
+
+  .result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 22px;
+  }
+  .result-header-left .r-title {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--text-dark);
+  }
+  .result-header-left .r-sub {
+    font-size: 12px;
+    color: var(--text-faint);
+    margin-top: 3px;
+  }
+  .confidence-box { text-align: right; }
+  .confidence-box .c-label { font-size: 12px; color: var(--text-faint); }
+  .confidence-box .c-value {
+    font-family: 'Sora', sans-serif;
+    font-weight: 800;
+    font-size: 38px;
+    color: var(--red);
+    line-height: 1;
+  }
+
+  /* Verdict */
+  .verdict-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .verdict-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .verdict-badge {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 5px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  .verdict-text {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--text-dark);
+  }
+
+  /* Risk Bar */
+  .risk-section { margin-bottom: 22px; }
+  .risk-label-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .risk-label-row span:first-child {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-dark);
+  }
+  .risk-level {
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .risk-track {
+    background: var(--border);
+    border-radius: 4px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .risk-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+
+  /* Content Breakdown */
+  .breakdown-section { margin-bottom: 22px; }
+  .section-title {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text-dark);
+    margin-bottom: 10px;
+  }
+  .breakdown-box {
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-mid);
+  }
+  .hl-red  { background: #fee2e2; color: var(--red);    border-radius: 3px; padding: 1px 3px; }
+  .hl-link { background: #fef9c3; color: #b45309; border-radius: 3px; padding: 1px 3px; text-decoration: underline; }
+
+  /* Fraud DNA */
+  .dna-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 32px;
+  }
+  .dna-item .dna-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #475569;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .dna-item .dna-val { font-weight: 700; }
+  .dna-track {
+    background: var(--border);
+    border-radius: 4px;
+    height: 5px;
+    overflow: hidden;
+  }
+  .dna-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in { animation: fadeInUp 0.35s ease both; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .panels { flex-direction: column; }
+    .chat-panel { flex: none; width: 100%; }
+    .hero h1 { font-size: 36px; }
+    .ma-container { padding: 32px 20px 60px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="background: var(--bg); min-height: 100vh;">
+  <div class="ma-container">
+
+    <!-- Hero -->
+    <div class="hero">
+      <h1>Message <span class="accent">Analyzer</span></h1>
+      <p>Instant threat detection for SMS, WhatsApp, and Emails<br>using advanced AI.</p>
+    </div>
+
+    <div class="panels">
+
+      <!-- Chat Panel -->
+      <div class="chat-panel">
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg bot">
+            <div class="bubble">Hello! Paste the suspicious message below to verify if it's safe or a potential fraud.</div>
+          </div>
+        </div>
+
+        <div class="chat-divider"></div>
+
+        <div class="chat-input-area">
+          <textarea id="msgInput" rows="3" placeholder="Paste your message here (SMS, WhatsApp, Email)..."></textarea>
+          <div class="btn-row">
+            <button class="btn-analyze" id="analyzeBtn" onclick="analyzeMessage()">Analyze Now ✦</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Panel -->
+      <div class="results-panel" id="resultsPanel">
+
+        <!-- Header -->
+        <div class="result-header">
+          <div class="result-header-left">
+            <div class="r-title">Analysis Result</div>
+            <div class="r-sub">Real-time breakdown of potential risks identified.</div>
+          </div>
+          <div class="confidence-box">
+            <div class="c-label">Confidence</div>
+            <div class="c-value" id="confidenceVal" style="color:var(--text-faint)">--%</div>
+          </div>
+        </div>
+
+        <!-- Verdict -->
+        <div class="verdict-row">
+          <div class="verdict-icon" id="verdictIcon" style="background:#f1f5f9; color:#94a3b8">?</div>
+          <div>
+            <div class="verdict-badge" id="verdictBadge" style="background:#f1f5f9;color:#64748b">WAITING FOR INPUT</div>
+            <div class="verdict-text" id="verdictText" style="color:var(--text-faint)">Awaiting Message</div>
+          </div>
+        </div>
+
+        <!-- Risk Bar -->
+        <div class="risk-section">
+          <div class="risk-label-row">
+            <span>Risk Intensity</span>
+            <span class="risk-level" id="riskLevel" style="color:#94a3b8">--</span>
+          </div>
+          <div class="risk-track">
+            <div class="risk-fill" id="riskFill" style="width:0%;background:#e2e8f0"></div>
+          </div>
+        </div>
+
+        <!-- Content Breakdown -->
+        <div class="breakdown-section">
+          <div class="section-title">Content BreakDown</div>
+          <div class="breakdown-box" id="breakdownBox" style="color:var(--text-faint)">
+            Please paste a message in the chat to see the content breakdown.
+          </div>
+        </div>
+
+        <!-- Fraud DNA -->
+        <div>
+          <div class="section-title">Fraud DNA</div>
+          <div class="dna-grid" id="dnaGrid">
+            <!-- filled by JS -->
+          </div>
+        </div>
+
+      </div><!-- /results-panel -->
+    </div><!-- /panels -->
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  /* ── Initialize empty state ── */
+  document.addEventListener("DOMContentLoaded", () => {
+    renderDNA({ urgency: 0, fear: 0, greed: 0, authority: 0, deception: 0, social_eng: 0 }, true);
+  });
+
+  /* ── Enter key support ── */
+  document.getElementById('msgInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); analyzeMessage(); }
+  });
+
+  /* ── Main analyze function ── */
+  async function analyzeMessage() {
+    const input = document.getElementById('msgInput');
+    const msg   = input.value.trim();
+    if (!msg) return;
+
+    const btn = document.getElementById('analyzeBtn');
+    btn.disabled = true;
+    btn.textContent = 'Analyzing...';
+
+    // Add user bubble
+    addBubble('user', msg);
+    input.value = '';
+
+    // Add typing bubble
+    const typingId = addBubble('bot', '●●● Analyzing message integrity...', true);
+
+    let result;
+
+    try {
+      const response = await fetch('/api/analyze-message/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+        body: JSON.stringify({ message: msg })
+      });
+
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+
+      result = await response.json();
+    } catch(e) {
+      updateBubble(typingId, '❌ Error: Failed to connect to AI model. Please ensure the backend is running.');
+      btn.disabled = false;
+      btn.textContent = 'Analyze Now ✦';
+      return;
+    }
+
+    // Update typing bubble to done
+    updateBubble(typingId, '✅ Analysis complete! See results on the right.');
+
+    // Render results
+    renderResults(result);
+
+    btn.disabled = false;
+    btn.textContent = 'Analyze Now ✦';
+  }
+
+  /* ── Chat helpers ── */
+  let bubbleCounter = 0;
+
+  function addBubble(from, text, typing = false) {
+    const id   = 'bubble-' + (++bubbleCounter);
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ' + from;
+    wrap.id = id;
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble' + (typing ? ' typing' : '');
+    bubble.textContent = text;
+    wrap.appendChild(bubble);
+    const container = document.getElementById('chatMessages');
+    container.appendChild(wrap);
+    container.scrollTop = container.scrollHeight;
+    return id;
+  }
+
+  function updateBubble(id, text) {
+    const el = document.getElementById(id);
+    if (el) {
+      const bubble = el.querySelector('.bubble');
+      bubble.classList.remove('typing');
+      bubble.textContent = text;
+    }
+  }
+
+  /* ── Render results panel ── */
+  function renderResults(r) {
+    const isHigh = r.risk === 'High';
+    const isMed  = r.risk === 'Medium';
+    const isLow  = r.risk === 'Low' || (!isHigh && !isMed);
+
+    // Confidence
+    document.getElementById('confidenceVal').textContent = (r.confidence ?? 0) + '%';
+    let confColor = '#dc2626';
+    if (isLow) confColor = '#16a34a';
+    else if (isMed) confColor = '#f97316';
+    document.getElementById('confidenceVal').style.color = confColor;
+
+    // Verdict icon + badge + text
+    document.getElementById('verdictIcon').style.background = isHigh ? '#fee2e2' : (isMed ? '#ffedd5' : '#dcfce7');
+    document.getElementById('verdictIcon').style.color      = isHigh ? '#dc2626' : (isMed ? '#f97316' : '#16a34a');
+    document.getElementById('verdictIcon').textContent      = isHigh ? '🚨' : (isMed ? '⚠️' : '✅');
+
+    document.getElementById('verdictBadge').style.background = isHigh ? '#fee2e2' : (isMed ? '#ffedd5' : '#dcfce7');
+    document.getElementById('verdictBadge').style.color      = isHigh ? '#dc2626' : (isMed ? '#f97316' : '#16a34a');
+    document.getElementById('verdictBadge').textContent      = isHigh ? 'SECURE YOUR IDENTITY' : (isMed ? 'PROCEED WITH CAUTION' : 'SAFE MESSAGE');
+
+    document.getElementById('verdictText').textContent       = r.verdict ?? 'Potential Phishing Attempt';
+    document.getElementById('verdictText').style.color       = '#0f172a';
+
+    // Risk bar
+    const riskFill  = document.getElementById('riskFill');
+    const riskLevel = document.getElementById('riskLevel');
+    const riskW     = isHigh ? '90%' : isMed ? '55%' : '20%';
+    const riskColor = isHigh ? 'linear-gradient(90deg,#f97316,#dc2626)' : isMed ? '#f97316' : '#16a34a';
+    riskFill.style.width      = riskW;
+    riskFill.style.background = riskColor;
+    riskLevel.textContent     = r.risk ?? 'High';
+    riskLevel.style.color     = isHigh ? '#dc2626' : isMed ? '#f97316' : '#16a34a';
+
+    // Content breakdown
+    const box = document.getElementById('breakdownBox');
+    box.innerHTML = '';
+    box.style.color = '#334155';
+    const highlights = r.highlights || [];
+    highlights.forEach(h => {
+      const span = document.createElement('span');
+      span.textContent = h.text;
+      if (h.link)           span.className = 'hl-link';
+      else if (h.highlight) span.className = 'hl-red';
+      box.appendChild(span);
+    });
+
+    // DNA
+    renderDNA(r.fraud_dna || {});
+  }
+
+  function renderDNA(dna, isEmpty = false) {
+    const fields = [
+      { label: 'Urgency',    key: 'urgency' },
+      { label: 'Fear',       key: 'fear' },
+      { label: 'Greed',      key: 'greed' },
+      { label: 'Authority',  key: 'authority' },
+      { label: 'Deception',  key: 'deception' },
+      { label: 'Social Eng', key: 'social_eng' },
+    ];
+    const grid = document.getElementById('dnaGrid');
+    grid.innerHTML = '';
+    fields.forEach(f => {
+      const val = dna[f.key] ?? 0;
+      const color = isEmpty ? '#e2e8f0' : (val > 60 ? '#dc2626' : val > 30 ? '#f97316' : '#22c55e');
+      const textCol = isEmpty ? '#94a3b8' : color;
+      const div = document.createElement('div');
+      div.className = 'dna-item animate-in';
+      div.innerHTML = `
+        <div class="dna-label-row">
+          <span>${f.label}</span>
+          <span class="dna-val" style="color:${textCol}">${isEmpty ? '--' : val}%</span>
+        </div>
+        <div class="dna-track">
+          <div class="dna-fill" style="width:${isEmpty ? '0' : val}%;background:${color}"></div>
+        </div>`;
+      grid.appendChild(div);
+    });
+  }
+</script>
+{% endblock %}

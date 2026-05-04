@@ -1,0 +1,361 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CyberSafe - India's Cybersecurity Platform{% endblock %}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'images/CyberSafe_icon.png' %}">
+    <!-- Google Fonts: Rajdhani (cyber headings) + Inter (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- CyberSafe Design System -->
+    <link href="{% static 'css/style.css' %}?v=5.1" rel="stylesheet">
+
+    <!-- Spline 3D Viewer -->
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.58/build/spline-viewer.js"></script>
+
+    <!-- i18n Engine — load SYNCHRONOUSLY so googleTranslateElementInit is defined
+         before the Google Translate script calls it -->
+    <script src="{% static 'js/i18n.js' %}?v=3.0"></script>
+
+    <!-- ☢️ Nuclear Suppression of Google Translate UI ☢️ -->
+    <style>
+        /* Hide every possible GT element by prefix */
+        iframe[class*="goog-te-banner"],
+        .goog-te-banner-frame,
+        .goog-te-banner,
+        .goog-te-gadget-simple,
+        .goog-te-gadget-icon,
+        .skiptranslate,
+        #goog-gt-tt,
+        .goog-te-balloon-frame,
+        div#goog-gt-tt,
+        .goog-tooltip,
+        .goog-tooltip:hover { 
+            display: none !important; 
+            visibility: hidden !important; 
+            opacity: 0 !important;
+            height: 0 !important;
+            width: 0 !important;
+            pointer-events: none !important;
+        }
+
+        /* Force reset layout offsets that Google injects */
+        html { margin-top: 0 !important; border-top: none !important; padding-top: 0 !important; }
+        body { top: 0 !important; position: static !important; margin-top: 0 !important; }
+
+        /* Remove Google's yellow text highlight */
+        .goog-text-highlight { background: none !important; box-shadow: none !important; }
+
+        /* Prevent font family corruption */
+        font { font-family: inherit !important; }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="scanline-overlay">
+    {% csrf_token %}
+
+    <!-- ═══════════ LIVE WALLPAPER SYSTEM ═══════════ -->
+    <div class="global-scanline"></div>
+    <div class="cyber-bg-particles" id="particle-container"></div>
+    <div class="global-cursor-glow" id="cursor-glow"></div>
+
+    <!-- Hidden Google Translate Widget (controlled by our custom button) -->
+    <div id="google_translate_element"></div>
+
+    <!-- Google Translate Script — loads widget, then calls googleTranslateElementInit() -->
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <script>
+        // Immersive Bubble Generator
+        function createParticles() {
+            const container = document.getElementById('particle-container');
+            const count = 60; // Increased density
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                const isBubble = Math.random() > 0.5;
+                particle.className = isBubble ? 'particle bubble' : 'particle';
+
+                // Randomize properties
+                const size = isBubble ? (Math.random() * 8 + 4) : (Math.random() * 3 + 1);
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}%`;
+
+                // Varied floating speeds
+                const duration = Math.random() * 15 + 10;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${Math.random() * 20}s`;
+
+                // Subtle opacity variation
+                particle.style.opacity = Math.random() * 0.4 + 0.1;
+
+                container.appendChild(particle);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', createParticles);
+    </script>
+
+    <!-- ═══════════ CYBER NAVBAR ═══════════ -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <img src="{% static 'images/CyberSafe_icon.png' %}" alt="CyberSafe Logo" class="navbar-logo me-2">
+                CYBER<span style="color: white; opacity: 0.9;">SAFE</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                            href="{% url 'home' %}" data-i18n="nav.home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'cyber_crimes' %}active{% endif %}"
+                            href="{% url 'cyber_crimes' %}" data-i18n="nav.cyber_crimes">Cyber Crimes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'citizen_safety' %}active{% endif %}"
+                            href="{% url 'citizen_safety' %}" data-i18n="nav.citizen_safety">Citizen Safety</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'report_crime' %}active{% endif %}"
+                            href="{% url 'report_crime' %}" data-i18n="nav.need_help">Need Help?</a>
+                    </li>
+
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown ms-lg-3">
+                        <a class="btn btn-outline-primary btn-sm px-3" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-shield me-2"></i><span data-i18n="nav.admin">Admin</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end glass-panel mt-2">
+                            <li><a class="dropdown-item" href="{% url 'admin_dashboard' %}" data-i18n="nav.dashboard">Dashboard</a></li>
+                            <li><a class="dropdown-item" href="{% url 'admin_logout' %}"
+                                    style="color: var(--danger-color);" data-i18n="nav.logout">Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item ms-lg-3">
+                        <a href="{% url 'admin_login' %}" class="nav-admin-btn">
+                            <i class="fas fa-user-shield me-1"></i>
+                            <span data-i18n="nav.admin_login">Admin Login</span>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <!-- Language Switcher Pill -->
+                    <li class="nav-item ms-lg-3">
+                        <div class="nav-lang-pill">
+                            <button onclick="setLanguage('en')" id="btn-lang-en" class="nav-lang-btn">EN</button>
+                            <button onclick="setLanguage('hi')" id="btn-lang-hi" class="nav-lang-btn">हि</button>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <style>
+        /* New Navbar Button Styles */
+        .nav-admin-btn {
+            background: rgba(255, 255, 255, 0.08) !important;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: #00d4ff !important;
+            padding: 6px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .nav-admin-btn:hover {
+            background: rgba(0, 212, 255, 0.1) !important;
+            border-color: #00d4ff;
+            transform: translateY(-1px);
+        }
+
+        .nav-lang-pill {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 2px;
+            display: flex;
+            gap: 1px;
+        }
+
+        .nav-lang-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            padding: 4px 10px;
+            border-radius: 9px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 38px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .nav-lang-btn.active {
+            background: rgba(0, 212, 255, 0.15);
+            color: #00d4ff;
+            box-shadow: inset 0 0 0 1px rgba(0, 212, 255, 0.2);
+        }
+
+        .nav-lang-btn:hover:not(.active) {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+    </style>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="container mt-3" style="position: relative; z-index: 10;">
+        {% for message in messages %}
+        <div class="alert alert-dismissible fade show" role="alert"
+            style="background: rgba(22, 27, 48, 0.85);
+                   backdrop-filter: blur(16px);
+                   border-radius: 12px;
+                   color: #ffffff;
+                   font-weight: 500;
+                   {% if 'success' in message.tags %}border: 1px solid rgba(74, 222, 128, 0.5); box-shadow: 0 0 16px rgba(74, 222, 128, 0.15);{% elif 'error' in message.tags or 'danger' in message.tags %}border: 1px solid rgba(248, 113, 113, 0.5); box-shadow: 0 0 16px rgba(248, 113, 113, 0.15);{% elif 'warning' in message.tags %}border: 1px solid rgba(251, 191, 36, 0.5); box-shadow: 0 0 16px rgba(251, 191, 36, 0.15);{% else %}border: 1px solid rgba(0, 212, 255, 0.4); box-shadow: 0 0 16px rgba(0, 212, 255, 0.15);{% endif %}">
+            {% if 'success' in message.tags %}
+            <i class="fas fa-check-circle me-2" style="color: #4ade80;"></i>
+            {% elif 'error' in message.tags or 'danger' in message.tags %}
+            <i class="fas fa-exclamation-circle me-2" style="color: #f87171;"></i>
+            {% elif 'warning' in message.tags %}
+            <i class="fas fa-exclamation-triangle me-2" style="color: #facc15;"></i>
+            {% else %}
+            <i class="fas fa-info-circle me-2" style="color: #00d4ff;"></i>
+            {% endif %}
+            {{ message }}
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            setTimeout(function () {
+                document.querySelectorAll('.alert:not(.alert-permanent)').forEach(function (alert) {
+                    var bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+        });
+    </script>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Modals Block -->
+    {% block modals %}{% endblock %}
+
+    <!-- ═══════════ IMMERSIVE FOOTER ═══════════ -->
+    <footer class="py-5">
+        <div class="container reveal">
+            <div class="row g-5 mb-5">
+                <div class="col-lg-4">
+                    <a class="navbar-brand mb-1 d-block" href="{% url 'home' %}">
+                        <img src="{% static 'images/CyberSafe_icon.png' %}" alt="CyberSafe Logo"
+                            class="footer-logo me-2" style="height: 35px;">
+                        CYBER<span style="color: white;">SAFE</span>
+                    </a>
+                    <p class="text-secondary small" style="line-height: 2;" data-i18n="footer.tagline">
+                        An advanced cybersecurity intelligence platform.
+                        Dedicated to securing digital lives through AI-powered detection
+                        and community education.
+                    </p>
+                </div>
+                <div class="col-lg-2 col-6">
+                    <h6 class="text-white fw-bold mb-4 small text-uppercase" style="letter-spacing: 2px;" data-i18n="footer.explore">Explore</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="{% url 'cyber_crimes' %}"
+                                class="text-secondary text-decoration-none hover-link small" data-i18n="footer.intelligence">Intelligence</a></li>
+                        <li class="mb-2"><a href="{% url 'citizen_safety' %}"
+                                class="text-secondary text-decoration-none hover-link small" data-i18n="footer.safety">Safety</a></li>
+                        <li class="mb-2"><a href="{% url 'report_crime' %}"
+                                class="text-secondary text-decoration-none hover-link small" data-i18n="footer.help_center">Help Center</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-6">
+                    <h6 class="text-white fw-bold mb-4 small text-uppercase" style="letter-spacing: 2px;" data-i18n="footer.support">Support</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="tel:1930" class="text-cyber text-decoration-none small">Helpline:
+                                1930</a></li>
+
+                        <li class="mb-2"><a href="#"
+                                class="text-secondary text-decoration-none hover-link small" data-i18n="footer.privacy">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h6 class="text-white fw-bold mb-4 small text-uppercase" style="letter-spacing: 2px;" data-i18n="footer.newsletter">Newsletter
+                    </h6>
+                    <div class="input-group"
+                        style="border-radius: 12px; overflow: hidden; border: 1px solid rgba(0, 212, 255, 0.15);">
+                        <input type="text" class="form-control border-0 text-white m-0" placeholder="Email address"
+                            data-i18n="footer.email_placeholder"
+                            style="background: rgba(255, 255, 255, 0.03); border-radius: 0; padding-left: 1.25rem; margin: 0; box-shadow: none;">
+                        <button class="btn btn-primary px-4 border-0 m-0" type="button"
+                            style="border-radius: 0; margin: 0;"><i class="fas fa-paper-plane"
+                                style="color: #0f172a;"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-4 border-top border-secondary border-opacity-10 text-center">
+                <p class="text-secondary small mb-0">&copy; {% now "Y" %} CyberSafe.</p>
+            </div>
+        </div>
+    </footer>
+
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- CyberSafe Engine -->
+    <script src="{% static 'js/main.js' %}?v=5.1"></script>
+
+    {% block extra_js %}{% endblock %}
+
+    <!-- Safety Fallback: ensure all reveals become visible -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.querySelectorAll('.reveal:not(.active), .reveal-left:not(.active), .reveal-right:not(.active), .reveal-scale:not(.active), .stagger-container:not(.active)').forEach(el => {
+                    el.classList.add('active');
+                });
+            }, 3000);
+        });
+    </script>
+</body>
+
+</html>

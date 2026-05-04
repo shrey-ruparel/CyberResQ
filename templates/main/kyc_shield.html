@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}KYC Document Shield - CyberSafe{% endblock %}
+
+{% block content %}
+<section class="cyber-section min-vh-100 d-flex align-items-center py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <!-- Simple Header -->
+                <div class="mb-5 reveal">
+                    <div class="cyber-badge mb-3 mx-auto" style="border-color: #0ea5e9; color: #0ea5e9;">
+                        <i class="fa-solid fa-file-shield me-2 pulse-blue"></i> Document Integrity Scan
+                    </div>
+                    <h1 class="display-4 fw-bold text-white mb-3">KYC <span style="color: #0ea5e9;">Document Shield</span></h1>
+                    <p class="text-secondary lead mx-auto" style="max-width: 600px;">
+                        Protect your Aadhaar, PAN, and Passport from digital identity theft. Audit your document exposure and harden your biometric security.
+                    </p>
+                </div>
+
+                <!-- Action Cards Grid -->
+                <div class="row g-4 reveal">
+                    <div class="col-md-6">
+                        <div class="utility-card p-4 rounded-4 h-100 text-start" style="background: rgba(5, 10, 20, 0.6); border: 1px solid rgba(14, 165, 233, 0.1); backdrop-filter: blur(20px);">
+                            <div class="mb-3">
+                                <i class="fa-solid fa-fingerprint h2" style="color: #0ea5e9;"></i>
+                            </div>
+                            <h5 class="text-white fw-bold mb-3">Aadhaar Security</h5>
+                            <ul class="text-secondary small mb-4" style="list-style-type: none; padding-left: 0;">
+                                <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> Lock Biometrics</li>
+                                <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> Use Masked Aadhaar</li>
+                                <li><i class="fa-solid fa-check text-success me-2"></i> Audit Auth History</li>
+                            </ul>
+                            <a href="https://myaadhaar.uidai.gov.in/" target="_blank" class="btn-minimal blue w-100">
+                                <span>Go to UIDAI</span>
+                                <i class="fa-solid fa-external-link small"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="utility-card p-4 rounded-4 h-100 text-start" style="background: rgba(5, 10, 20, 0.6); border: 1px solid rgba(249, 115, 22, 0.1); backdrop-filter: blur(20px);">
+                            <div class="mb-3">
+                                <i class="fa-solid fa-address-card h2" style="color: #f97316;"></i>
+                            </div>
+                            <h5 class="text-white fw-bold mb-3">PAN & IT Security</h5>
+                            <ul class="text-secondary small mb-4" style="list-style-type: none; padding-left: 0;">
+                                <li class="mb-2"><i class="fa-solid fa-check text-warning me-2"></i> Verify PAN Status</li>
+                                <li class="mb-2"><i class="fa-solid fa-check text-warning me-2"></i> Check Linked Aadhaar</li>
+                                <li><i class="fa-solid fa-check text-warning me-2"></i> Monitor Credit Inquiries</li>
+                            </ul>
+                            <a href="https://eportal.incometax.gov.in/" target="_blank" class="btn-minimal orange w-100">
+                                <span>Go to IT Portal</span>
+                                <i class="fa-solid fa-external-link small"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recovery Tip -->
+                <div class="reveal mt-5">
+                    <p class="text-muted small"><i class="fa-solid fa-shield-halved me-2"></i><b>DigiLocker Tip:</b> Always use the "Fetch from DigiLocker" option on official sites to avoid sharing raw document copies.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .btn-minimal.blue {
+        background: #0ea5e9;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 12px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: all 0.2s ease;
+    }
+    .btn-minimal.orange {
+        background: #f97316;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 12px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: all 0.2s ease;
+    }
+    .btn-minimal:hover {
+        transform: scale(1.02);
+        opacity: 0.9;
+    }
+    .pulse-blue { animation: pulseBlue 2s infinite; }
+    @keyframes pulseBlue { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+</style>
+{% endblock %}

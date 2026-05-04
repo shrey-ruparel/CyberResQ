@@ -1,0 +1,375 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Phone Exposure Audit - CyberSafe{% endblock %}
+
+{% block content %}
+<section class="cyber-section min-vh-100 d-flex align-items-center py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <!-- Simple Header -->
+                <div class="mb-5 reveal">
+                    <div class="cyber-badge mb-3 mx-auto" style="border-color: var(--accent-gold); color: var(--accent-gold);">
+                        <i class="fa-solid fa-tower-broadcast me-2 pulse-gold"></i> Telecom Audit Engine
+                    </div>
+                    <h1 class="display-4 fw-bold text-white mb-3">Is your number <span style="color: var(--accent-gold);">exploited?</span></h1>
+                    <p class="text-secondary lead mx-auto" style="max-width: 600px;">
+                        Check if your mobile number is linked to data breaches, unauthorized SIMs, or suspicious telemarketing patterns.
+                    </p>
+                </div>
+
+                <!-- Simple Input Area -->
+                <form id="phoneForm" class="search-container mb-5 reveal" onsubmit="event.preventDefault(); scanPhone();">
+                    <div class="input-group-minimal gold-theme">
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                            <input type="tel" id="phoneInput" placeholder="Enter phone number (e.g. +91...)" autocomplete="off" required>
+                        </div>
+                        <button type="submit" id="phoneScanBtn" class="btn-minimal gold">
+                            <span>Scan Now</span>
+                            <i class="fa-solid fa-bolt"></i>
+                        </button>
+                    </div>
+                    <div id="phoneError" class="text-danger small mt-3" style="display:none;"></div>
+                </form>
+
+                <!-- Simple Loading -->
+                <div id="phoneLoading" style="display:none;" class="py-4">
+                    <div class="spinner-custom gold mb-3"></div>
+                    <p class="text-secondary small">Scanning global spam databases & AI patterns...</p>
+                </div>
+
+                <div id="phoneResultsArea" style="display:none;" class="reveal">
+                    <div class="result-card p-4 mb-4">
+                        <div id="phoneStatusBanner" class="mb-4"></div>
+                        
+                        <div class="row g-3">
+                            <div class="col-6 col-md-3">
+                                <div class="metric-box">
+                                    <div class="metric-label">Risk Score</div>
+                                    <div id="phoneScoreVal" class="metric-value">--</div>
+                                    <div id="phoneScoreLabel" class="metric-sub fw-bold">SAFE</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="metric-box">
+                                    <div class="metric-label">Telecom Info</div>
+                                    <div id="phoneCarrierInfo" class="metric-value" style="font-size:1.5rem; line-height: 2rem;">--</div>
+                                    <div id="phoneLocationInfo" class="metric-sub">Unknown Origin</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="metric-box">
+                                    <div class="metric-label">Line Type</div>
+                                    <div id="phoneLineType" class="metric-value" style="font-size:1.5rem; line-height: 2rem; text-transform: capitalize;">--</div>
+                                    <div id="phoneLineValid" class="metric-sub fw-bold">--</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="metric-box">
+                                    <div class="metric-label">Data Breach</div>
+                                    <div id="phoneBreachStatus" class="metric-value" style="font-size:1.5rem; line-height: 2rem;">--</div>
+                                    <div id="phoneBreachCount" class="metric-sub">--</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="indicators-section text-start">
+                            <div class="section-heading"><i class="fa-solid fa-radar me-2"></i>Threat Indicators</div>
+                            <div id="indicatorsContent"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    :root {
+        --accent-gold: #f59e0b;
+    }
+
+    .input-group-minimal.gold-theme {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        display: flex;
+        padding: 8px;
+        gap: 10px;
+        transition: all 0.3s ease;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .input-group-minimal.gold-theme:focus-within {
+        border-color: var(--accent-gold);
+        box-shadow: 0 0 20px rgba(245, 158, 11, 0.15);
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .input-wrapper {
+        display: flex;
+        align-items: center;
+        flex-grow: 1;
+        padding-left: 20px;
+        gap: 15px;
+    }
+
+    .input-wrapper i {
+        color: var(--accent-gold);
+        font-size: 1.2rem;
+    }
+
+    .input-wrapper input {
+        background: transparent;
+        border: none;
+        color: white;
+        width: 100%;
+        padding: 12px 0;
+        font-size: 1.1rem;
+        outline: none;
+    }
+
+    .btn-minimal.gold {
+        background: var(--accent-gold);
+        color: black;
+        border: none;
+        border-radius: 14px;
+        padding: 10px 25px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-minimal.gold:hover {
+        background: #d97706;
+        transform: scale(1.02);
+    }
+
+    .spinner-custom.gold {
+        width: 40px;
+        height: 40px;
+        border: 3px solid rgba(245, 158, 11, 0.1);
+        border-top-color: var(--accent-gold);
+        border-radius: 50%;
+        margin: 0 auto;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .result-card {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+    }
+
+    /* Unified metric boxes — both identical */
+    .metric-box {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(245, 158, 11, 0.12);
+        border-top: 2px solid var(--accent-gold);
+        border-radius: 16px;
+        padding: 22px 20px;
+        text-align: center;
+        height: 100%;
+    }
+
+    .metric-box .metric-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(245, 158, 11, 0.7);
+        margin-bottom: 10px;
+    }
+
+    .metric-box .metric-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #fff;
+        line-height: 1.1;
+        margin-bottom: 4px;
+    }
+
+    .metric-box .metric-sub {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* Threat Indicators */
+    .indicators-section {
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        margin-top: 20px;
+        padding-top: 20px;
+    }
+
+    .section-heading {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent-gold);
+        margin-bottom: 12px;
+    }
+
+    .indicator-item {
+        background: rgba(245, 158, 11, 0.05);
+        border-left: 3px solid var(--accent-gold);
+        padding: 11px 15px;
+        border-radius: 0 8px 8px 0;
+        font-size: 0.88rem;
+        color: rgba(255, 255, 255, 0.75);
+        margin-bottom: 8px;
+    }
+
+    .text-gold { color: var(--accent-gold) !important; }
+
+    .pulse-gold { animation: pulseGold 2s infinite; }
+    @keyframes pulseGold { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    @media (max-width: 576px) {
+        .input-group-minimal.gold-theme {
+            flex-direction: column;
+            background: transparent;
+            border: none;
+            padding: 0;
+        }
+        .input-wrapper {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            margin-bottom: 10px;
+        }
+        .btn-minimal.gold {
+            width: 100%;
+            justify-content: center;
+            padding: 15px;
+        }
+    }
+</style>
+
+<script>
+async function scanPhone() {
+    const input = document.getElementById('phoneInput');
+    const phone = input.value.trim();
+    const errorDiv = document.getElementById('phoneError');
+    const loadingDiv = document.getElementById('phoneLoading');
+    const scanBtn = document.getElementById('phoneScanBtn');
+    const resultsArea = document.getElementById('phoneResultsArea');
+
+    if (!phone) {
+        errorDiv.textContent = 'Please enter a phone number.';
+        errorDiv.style.display = 'block';
+        return;
+    }
+
+    errorDiv.style.display = 'none';
+    loadingDiv.style.display = 'block';
+    scanBtn.disabled = true;
+    resultsArea.style.display = 'none';
+
+    try {
+        const response = await fetch('{% url "api_analyze_phone" %}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+            body: JSON.stringify({ phone })
+        });
+        const data = await response.json();
+        
+        loadingDiv.style.display = 'none';
+        scanBtn.disabled = false;
+        
+        if (data.error) {
+            errorDiv.textContent = data.error;
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        resultsArea.style.display = 'block';
+
+        const banner = document.getElementById('phoneStatusBanner');
+        const scoreVal = document.getElementById('phoneScoreVal');
+        const scoreLabel = document.getElementById('phoneScoreLabel');
+        const carrierInfo = document.getElementById('phoneCarrierInfo');
+        const locationInfo = document.getElementById('phoneLocationInfo');
+        const lineType = document.getElementById('phoneLineType');
+        const lineValid = document.getElementById('phoneLineValid');
+        const breachStatus = document.getElementById('phoneBreachStatus');
+        const breachCount = document.getElementById('phoneBreachCount');
+        const indicatorsContent = document.getElementById('indicatorsContent');
+
+        const score = data.final_risk_score;
+        const parsed = data.parsed || {};
+        const patterns = data.patterns || {};
+        scoreVal.textContent = score;
+        carrierInfo.textContent = parsed.carrier_name || 'Unknown';
+        locationInfo.textContent = (parsed.region && parsed.region !== 'Unknown') ? parsed.region : (parsed.country || 'India');
+        
+        lineType.textContent = parsed.type ? parsed.type.replace('_', ' ').toLowerCase() : 'Unknown';
+        lineValid.textContent = parsed.valid ? 'VALID FORMAT' : 'INVALID';
+        lineValid.style.color = parsed.valid ? '#10b981' : '#ef4444';
+        
+        const isBreached = data.breach && data.breach.is_breached;
+        breachStatus.textContent = isBreached ? 'Exposed' : 'Secure';
+        breachStatus.style.color = isBreached ? '#ef4444' : '#10b981';
+        breachCount.textContent = isBreached && data.breach.breaches ? `${data.breach.breaches.length} Incidents` : 'No known leaks';
+        
+        if (score >= 70) {
+            banner.innerHTML = `<div class="d-flex align-items-center gap-3 p-3 rounded-4" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2);">
+                <i class="fa-solid fa-circle-xmark text-danger h3 mb-0"></i>
+                <div class="text-start">
+                    <h5 class="text-danger fw-bold mb-0">High Exposure Detected</h5>
+                    <p class="text-secondary small mb-0">This number has been found in multiple data breaches or spam lists.</p>
+                </div>
+            </div>`;
+            scoreLabel.textContent = 'CRITICAL';
+            scoreLabel.style.color = '#ef4444';
+        } else if (score >= 40) {
+            banner.innerHTML = `<div class="d-flex align-items-center gap-3 p-3 rounded-4" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2);">
+                <i class="fa-solid fa-circle-exclamation text-warning h3 mb-0"></i>
+                <div class="text-start">
+                    <h5 class="text-warning fw-bold mb-0">Moderate Risk</h5>
+                    <p class="text-secondary small mb-0">Some exposure found. Exercise caution with unexpected calls.</p>
+                </div>
+            </div>`;
+            scoreLabel.textContent = 'CAUTION';
+            scoreLabel.style.color = '#f59e0b';
+        } else {
+            banner.innerHTML = `<div class="d-flex align-items-center gap-3 p-3 rounded-4" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2);">
+                <i class="fa-solid fa-circle-check text-success h3 mb-0"></i>
+                <div class="text-start">
+                    <h5 class="text-success fw-bold mb-0">Low Exposure</h5>
+                    <p class="text-secondary small mb-0">Your number appears safe from major public data breaches.</p>
+                </div>
+            </div>`;
+            scoreLabel.textContent = 'SAFE';
+            scoreLabel.style.color = '#10b981';
+        }
+
+        // Merge all flags from pattern_flags and parsed.risk_flags
+        const allFlags = [
+            ...(patterns.pattern_flags || []),
+            ...(parsed.risk_flags || [])
+        ];
+        indicatorsContent.innerHTML = allFlags.map(ind => `
+            <div class="indicator-item">
+                <i class="fa-solid fa-triangle-exclamation text-warning me-2 small"></i>${ind}
+            </div>
+        `).join('') || '<p class="text-muted small">No specific threat indicators found. Number appears legitimate.</p>';
+
+    } catch (err) {
+        loadingDiv.style.display = 'none';
+        scanBtn.disabled = false;
+        errorDiv.textContent = 'Analysis failed. Please check your connection.';
+        errorDiv.style.display = 'block';
+    }
+}
+
+</script>
+{% endblock %}

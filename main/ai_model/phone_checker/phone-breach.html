@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cyber Safe – Phone Number Breach</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f6fa;
+  --white:#ffffff;
+  --navy:#0f172a;
+  --blue:#1e6fdc;
+  --red:#dc2626;
+  --red-bg:#fef2f2;
+  --orange:#f59e0b;
+  --orange-bg:#fffbeb;
+  --text:#1e293b;
+  --muted:#64748b;
+  --border:#e2e8f0;
+  --radius:12px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:16px 48px;background:var(--white);border-bottom:1px solid var(--border)}
+.logo{font-size:20px;font-weight:700;color:var(--blue);text-decoration:none}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-links a{text-decoration:none;color:var(--text);font-size:14px;font-weight:500}
+.nav-links a:hover{color:var(--blue)}
+.btn-admin{background:var(--blue);color:#fff;border:none;padding:9px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+
+/* HERO */
+.hero{text-align:center;padding:64px 24px 40px}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(40px,6vw,72px);font-weight:400;line-height:1.1;margin-bottom:16px}
+.hero h1 span{color:var(--blue)}
+.hero p{color:var(--muted);font-size:15px;max-width:440px;margin:0 auto 36px;line-height:1.6}
+
+/* SEARCH BOX */
+.search-wrap{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:24px 28px;max-width:640px;margin:0 auto}
+.search-row{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.phone-input{flex:1;display:flex;align-items:center;gap:10px;border:1.5px solid var(--border);border-radius:10px;padding:12px 16px;font-size:15px;background:#fff}
+.phone-input .cc{color:var(--muted);font-weight:500}
+.phone-input input{border:none;outline:none;font-size:15px;font-family:inherit;width:100%}
+.btn-scan{background:var(--blue);color:#fff;border:none;padding:13px 24px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.btn-scan svg{width:16px;height:16px}
+.privacy-note{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.privacy-note svg{width:13px;height:13px;flex-shrink:0}
+
+/* RESULTS GRID */
+.results-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:16px;max-width:940px;margin:24px auto 0;padding:0 24px}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:28px 24px}
+
+/* SCORE CARD */
+.score-label{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:24px}
+.donut-wrap{display:flex;justify-content:center;margin-bottom:28px}
+.donut{position:relative;width:140px;height:140px}
+.donut svg{transform:rotate(-90deg)}
+.donut-bg{fill:none;stroke:#fee2e2;stroke-width:10}
+.donut-fg{fill:none;stroke:var(--red);stroke-width:10;stroke-linecap:round;stroke-dasharray:calc(35 * 3.1416 * 2 / 100 * 60) 1000;transition:stroke-dasharray .8s ease}
+.donut-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-pct{font-size:28px;font-weight:700;color:var(--red)}
+.donut-sub{font-size:11px;font-weight:600;color:var(--red);letter-spacing:.08em}
+.trust-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.trust-label{font-size:13px;color:var(--muted)}
+.trust-val{font-size:13px;font-weight:600;color:var(--red)}
+.trust-bar{height:6px;background:#fee2e2;border-radius:99px;overflow:hidden}
+.trust-bar-fill{height:100%;width:18%;background:var(--red);border-radius:99px}
+
+/* ALERT CARD */
+.alert-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.alert-title{display:flex;align-items:flex-start;gap:8px}
+.alert-title svg{flex-shrink:0;width:18px;height:18px;color:#f59e0b;margin-top:1px}
+.alert-title-text{font-size:13.5px;font-weight:600;color:#b45309}
+.alert-desc{font-size:12.5px;color:var(--red);margin-top:3px}
+.badge-high{background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:6px;letter-spacing:.05em}
+.section-title{font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.section-title svg{width:14px;height:14px}
+.risk-item{border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.risk-item.warn{border-color:#fde68a;background:#fffdf5}
+.risk-item.breach{border-color:#fed7aa;background:#fff8f5}
+.risk-item.scam{border-color:#e2e8f0;background:#f8fafc}
+.risk-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.risk-icon.warn-i{background:#fef3c7}
+.risk-icon.breach-i{background:#ffedd5}
+.risk-icon.scam-i{background:#f1f5f9}
+.risk-body{flex:1}
+.risk-name{font-size:13px;font-weight:600;margin-bottom:3px}
+.risk-detail{font-size:12px;color:var(--muted);line-height:1.5}
+.risk-action{font-size:12px;font-weight:600;color:var(--blue);white-space:nowrap;cursor:pointer;text-align:right}
+
+/* DETAIL BREACH */
+.section-heading{font-size:28px;font-weight:700;margin:40px 0 20px;padding:0 24px;max-width:940px;margin-left:auto;margin-right:auto;padding-left:24px}
+.breach-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:940px;margin:0 auto;padding:0 24px}
+.breach-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+.breach-card h3{font-size:18px;font-weight:700;margin-bottom:4px}
+.breach-verified{font-size:12px;font-weight:600;color:var(--red);margin-bottom:12px}
+.breach-card p{font-size:13.5px;color:var(--muted);margin-bottom:16px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:#f1f5f9;border:1px solid var(--border);border-radius:6px;padding:5px 12px;font-size:12.5px;font-weight:500;color:var(--text)}
+
+/* FOOTER */
+footer{background:var(--navy);color:#94a3b8;margin-top:60px;padding:48px}
+.footer-inner{max-width:940px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:40px}
+.footer-brand{font-size:22px;font-weight:700;color:#fff;margin-bottom:12px}
+.footer-tagline{font-size:13px;line-height:1.6;margin-bottom:16px}
+.footer-copy{font-size:12px;color:#64748b}
+.footer-col h4{font-size:13px;font-weight:600;color:#fff;margin-bottom:16px}
+.footer-col a{display:block;font-size:13px;color:#94a3b8;text-decoration:none;margin-bottom:10px}
+.footer-col a:hover{color:#fff}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">Cyber Safe</a>
+  <div class="nav-links">
+    <a href="#">Home</a>
+    <a href="#">Cyber Crimes</a>
+    <a href="#">Citizen Safety</a>
+    <a href="#">Need Help ?</a>
+    <button class="btn-admin">Admin Login</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Phone Number <span>Breach</span></h1>
+  <p>Verify if your mobile identity is compromised. We scan national telecom databases and dark web leaks for unauthorized SIM registrations and data breaches.</p>
+</div>
+
+<div class="search-wrap">
+  <div class="search-row">
+    <div class="phone-input">
+      <span class="cc">+91</span>
+      <input type="text" id="phoneInput" placeholder="98765 43210" />
+    </div>
+    <button class="btn-scan" id="scanBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Scan Security
+    </button>
+  </div>
+  <div id="loadingMsg" style="display: none; text-align: center; color: var(--blue); margin-top: 10px; font-weight: 600;">Scanning databases... please wait.</div>
+  <div class="privacy-note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    Your data is encrypted and never stored during this check.
+  </div>
+</div>
+
+<div id="resultContainer" style="display: none;">
+<div class="results-grid">
+  <!-- Score Card -->
+  <div class="card">
+    <div class="score-label">Identity Safety Score</div>
+    <div class="donut-wrap">
+      <div class="donut">
+        <svg viewBox="0 0 100 100" width="140" height="140">
+          <circle class="donut-bg" cx="50" cy="50" r="42"/>
+          <circle class="donut-fg" cx="50" cy="50" r="42"
+            style="stroke-dasharray: 0 calc(100 * 2.638)"/>
+        </svg>
+        <div class="donut-text">
+          <span class="donut-pct">0%</span>
+          <span class="donut-sub">WAITING</span>
+        </div>
+      </div>
+    </div>
+    <div class="trust-row">
+      <span class="trust-label">Telecom Trust</span>
+      <span class="trust-val">Waiting</span>
+    </div>
+    <div class="trust-bar"><div class="trust-bar-fill" style="width: 0%;"></div></div>
+  </div>
+
+  <!-- Alert Card -->
+  <div class="card">
+    <div class="alert-header">
+      <div class="alert-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div>
+          <div class="alert-title-text">Scanning...</div>
+          <div class="alert-desc">Waiting for analysis results.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Risk Analysis Breakdown
+    </div>
+
+    <div id="riskBreakdownList">
+      <!-- populated by JS -->
+    </div>
+
+  </div>
+</div>
+
+<!-- Detail Breach -->
+<div class="section-heading" id="breachSectionHeading" style="display: none;">Detail Breach Exposure</div>
+<div class="breach-grid" id="breachGrid" style="display: none;">
+  <!-- populated by JS -->
+</div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">Cyber Safe</div>
+      <div class="footer-tagline">Protecting the digital frontier through collective intelligence and advanced threat monitoring.</div>
+      <div class="footer-copy">© 2026 Cyber Safe. Guardian Intelligence Systems.</div>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <a href="#">Site Map</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Services</a>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <a href="#">Security Disclosure</a>
+      <a href="#">Twitter</a>
+      <a href="#">Linkedin</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const fg = document.querySelector('.donut-fg');
+  const pctEl = document.querySelector('.donut-pct');
+  const subEl = document.querySelector('.donut-sub');
+  const trustVal = document.querySelector('.trust-val');
+  const trustBarFill = document.querySelector('.trust-bar-fill');
+  const r = 42;
+  const circ = 2 * Math.PI * r;
+  
+  const scanBtn = document.getElementById('scanBtn');
+  const phoneInput = document.getElementById('phoneInput');
+  const loadingMsg = document.getElementById('loadingMsg');
+  const alertTitleText = document.querySelector('.alert-title-text');
+  const alertDesc = document.querySelector('.alert-desc');
+  const riskBreakdownList = document.getElementById('riskBreakdownList');
+  const breachSectionHeading = document.getElementById('breachSectionHeading');
+  const breachGrid = document.getElementById('breachGrid');
+
+  function updateDonut(score, level) {
+    fg.style.strokeDasharray = `${(score / 100) * circ} ${circ}`;
+    pctEl.textContent = `${score}%`;
+    subEl.textContent = level;
+    if(score >= 85) {
+      fg.style.stroke = 'var(--red)';
+      pctEl.style.color = 'var(--red)';
+      subEl.style.color = 'var(--red)';
+      trustVal.textContent = 'Critically Low';
+      trustVal.style.color = 'var(--red)';
+      trustBarFill.style.width = '10%';
+      trustBarFill.style.background = 'var(--red)';
+    } else if (score >= 65) {
+      fg.style.stroke = 'var(--orange)';
+      pctEl.style.color = 'var(--orange)';
+      subEl.style.color = 'var(--orange)';
+      trustVal.textContent = 'Low';
+      trustVal.style.color = 'var(--orange)';
+      trustBarFill.style.width = '30%';
+      trustBarFill.style.background = 'var(--orange)';
+    } else {
+      fg.style.stroke = 'var(--blue)';
+      pctEl.style.color = 'var(--blue)';
+      subEl.style.color = 'var(--blue)';
+      trustVal.textContent = 'Moderate/High';
+      trustVal.style.color = 'var(--blue)';
+      trustBarFill.style.width = '80%';
+      trustBarFill.style.background = 'var(--blue)';
+    }
+  }
+
+  // Initial dummy state
+  updateDonut(0, "WAITING");
+
+  scanBtn.addEventListener('click', async () => {
+    let phoneVal = phoneInput.value.trim();
+    if(!phoneVal) return alert('Please enter a phone number');
+    // Ensure format has +91 if needed, assuming the user types just the 10 digits
+    if(!phoneVal.startsWith('+')) {
+      phoneVal = "+91" + phoneVal.replace(/\\D/g, '');
+    }
+    
+    loadingMsg.style.display = 'block';
+    
+    try {
+      const response = await fetch('http://localhost:3000/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: phoneVal })
+      });
+      
+      const data = await response.json();
+      loadingMsg.style.display = 'none';
+      
+      if(data.error) {
+        alert("Error: " + data.error);
+        return;
+      }
+      
+      document.getElementById('resultContainer').style.display = 'block';
+
+      const patterns = data.patterns || {};
+      const breachData = data.breach_check || {};
+      
+      const finalScore = breachData.risk_score || patterns.risk_score || 0;
+      updateDonut(finalScore, breachData.risk_label || patterns.risk_label || "UNKNOWN");
+      
+      if(breachData.is_breached) {
+        alertTitleText.textContent = "Data Breach Detected";
+        alertDesc.textContent = `This number was found in ${breachData.breaches.length} known data leaks.`;
+      } else {
+        alertTitleText.textContent = "No Major Breaches Found";
+        alertDesc.textContent = "This number hasn't appeared in our known data breach database.";
+      }
+      
+      // Update Risk Breakdown List from patterns
+      riskBreakdownList.innerHTML = '';
+      if(patterns.pattern_flags && patterns.pattern_flags.length > 0) {
+        patterns.pattern_flags.forEach(flag => {
+          riskBreakdownList.innerHTML += `
+            <div class="risk-item warn">
+              <div class="risk-icon warn-i">⚠️</div>
+              <div class="risk-body">
+                <div class="risk-name">Security Warning</div>
+                <div class="risk-detail">${flag}</div>
+              </div>
+            </div>
+          `;
+        });
+      } else {
+        riskBreakdownList.innerHTML = '<div style="padding: 10px; color: var(--muted);">No specific risk flags identified.</div>';
+      }
+
+      // Update breaches section
+      breachGrid.innerHTML = '';
+      if(breachData.breaches && breachData.breaches.length > 0) {
+        breachSectionHeading.style.display = 'block';
+        breachGrid.style.display = 'grid';
+        breachData.breaches.forEach(b => {
+          const tagsHtml = b.data_classes.map(c => `<span class="tag">${c}</span>`).join('');
+          breachGrid.innerHTML += `
+            <div class="breach-card">
+              <h3>${b.name} (${b.date ? b.date.split('-')[0] : 'N/A'})</h3>
+              <div class="breach-verified">Verified Leak (${b.domain})</div>
+              <p>Leaked data associated with this phone number</p>
+              <div class="tags">${tagsHtml}</div>
+            </div>
+          `;
+        });
+      } else {
+        breachSectionHeading.style.display = 'none';
+        breachGrid.style.display = 'none';
+      }
+
+    } catch(e) {
+      console.error(e);
+      loadingMsg.style.display = 'none';
+      alert('Failed to connect to the backend server.');
+    }
+  });
+});
+</script>
+</body>
+</html>

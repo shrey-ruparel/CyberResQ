@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Safe – Exposure Lab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #1a56e8;
+      --blue-light: #e8effe;
+      --red: #dc2626;
+      --orange: #f97316;
+      --green: #10b981;
+      --bg: #f8faff;
+      --white: #ffffff;
+      --border: #e2e8f0;
+      --text-dark: #0f172a;
+      --text-mid: #334155;
+      --text-muted: #64748b;
+      --text-faint: #94a3b8;
+      --tag-bg: #f1f5f9;
+      --glass: rgba(255, 255, 255, 0.8);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 40px;
+      background: var(--white);
+      border-bottom: 1px solid #eef0f4;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: 'Sora', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+      color: var(--blue);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .nav-links a {
+      font-size: 15px;
+      color: #3a3f4b;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--blue); }
+    .btn-admin {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 20px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-admin:hover { background: #1444c4; }
+
+    /* ── Main ── */
+    main { flex: 1; }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 40px 40px 80px;
+    }
+
+    /* ── Hero ── */
+    .hero-section {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+    .hero-title {
+      font-family: 'Sora', sans-serif;
+      font-weight: 800;
+      font-size: 54px;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      color: var(--text-dark);
+      margin-bottom: 16px;
+    }
+    .hero-title .accent { color: var(--blue); }
+    .hero-subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 600px;
+      line-height: 1.7;
+      margin: 0 auto 36px;
+    }
+
+    /* ── Tabs ── */
+    .tabs-container {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 6px;
+      display: inline-flex;
+      gap: 4px;
+      margin-bottom: 30px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+    }
+    .tab-btn {
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s;
+    }
+    .tab-btn i { font-size: 16px; }
+    .tab-btn.active {
+      background: var(--blue);
+      color: #fff;
+    }
+    .tab-btn:hover:not(.active) {
+      background: var(--blue-light);
+      color: var(--blue);
+    }
+
+    /* ── Search Bar ── */
+    .search-panels {
+      margin-bottom: 40px;
+    }
+    .panel {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .panel.active { display: block; }
+
+    .search-box {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+    }
+    .input-group {
+      display: flex;
+      gap: 12px;
+    }
+    .input-wrapper {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-wrapper i {
+      position: absolute;
+      left: 18px;
+      color: var(--text-faint);
+    }
+    .input-wrapper input {
+      width: 100%;
+      padding: 16px 16px 16px 48px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-wrapper input:focus {
+      border-color: var(--blue);
+    }
+    .btn-action {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0 32px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-action:hover { background: #1444c4; transform: translateY(-1px); }
+    .btn-action:disabled { background: var(--text-faint); cursor: not-allowed; }
+
+    .phone-extra {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ── Result States ── */
+    .loading-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 60px 0;
+    }
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid var(--blue-light);
+      border-top: 4px solid var(--blue);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    .result-container {
+      display: none;
+      animation: slideUp 0.4s ease;
+    }
+
+    /* ── Alert Cards ── */
+    .alert-banner {
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .alert-banner.danger {
+      background: #fef2f2;
+      border: 1px solid #fee2e2;
+      color: #991b1b;
+    }
+    .alert-banner.warning {
+      background: #fffbeb;
+      border: 1px solid #fef3c7;
+      color: #92400e;
+    }
+    .alert-banner.success {
+      background: #ecfdf5;
+      border: 1px solid #d1fae5;
+      color: #065f46;
+    }
+    .alert-icon { font-size: 32px; }
+    .alert-text h3 {
+      font-family: 'Sora', sans-serif;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+    .alert-text p { font-size: 14px; opacity: 0.9; }
+
+    /* ── Info Grid ── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .card-title {
+      font-family: 'Sora', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Timeline Items */
+    .timeline { position: relative; }
+    .timeline-item {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .timeline-line {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--text-faint);
+    }
+    .connector {
+      width: 2px;
+      flex: 1;
+      background: var(--border);
+      margin: 4px 0;
+    }
+    .timeline-content .date {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .timeline-content .title {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+    .timeline-content .desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* URL Specific */
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 8px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .score-val { font-size: 32px; font-weight: 800; font-family: 'Sora', sans-serif; }
+    .score-label { font-size: 12px; font-weight: 700; text-transform: uppercase; }
+
+    .risk-list { list-style: none; }
+    .risk-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .risk-item:last-child { border-bottom: none; }
+    .risk-item i { margin-top: 2px; }
+
+    /* Footer */
+    footer {
+      background: #111827;
+      color: #fff;
+      padding: 48px 60px 28px;
+    }
+    .footer-top {
+      display: flex;
+      gap: 80px;
+      margin-bottom: 36px;
+    }
+    .footer-brand-name { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 22px; margin-bottom: 14px; }
+    .footer-tagline { font-size: 13px; color: #9ca3af; line-height: 1.7; max-width: 220px; }
+    .footer-col-title { font-weight: 600; font-size: 14px; margin-bottom: 16px; color: #e5e7eb; }
+    .footer-link { display: block; font-size: 14px; color: #9ca3af; margin-bottom: 10px; text-decoration: none; transition: color 0.2s; }
+    .footer-link:hover { color: #fff; }
+    .footer-bottom { border-top: 1px solid #374151; padding-top: 18px; font-size: 12px; color: #6b7280; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    .bg-red { color: var(--red); }
+    .bg-orange { color: var(--orange); }
+    .bg-green { color: var(--green); }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="{% url 'home' %}">Cyber Safe</a>
+    <div class="nav-links">
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'cyber_crimes' %}">Cyber Crimes</a>
+      <a href="{% url 'citizen_safety' %}">Citizen Safety</a>
+      <a href="{% url 'report_crime' %}">Need Help?</a>
+      <a href="{% url 'admin_login' %}" class="btn-admin">Admin Login</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="hero-section">
+        <h1 class="hero-title">Cyber <span class="accent">Exposure</span> Lab</h1>
+        <p class="hero-subtitle">
+          Advanced detection tools to identify if your digital footprint has been compromised. 
+          Analyze if your email credentials are in the hands of malicious actors.
+        </p>
+
+      </div>
+
+      <!-- Search Panels -->
+      <div class="search-panels">
+        <!-- Email Panel -->
+        <div id="email-panel" class="panel active">
+          <div class="search-box">
+            <div class="input-group">
+              <div class="input-wrapper">
+                <i class="fa-solid fa-at"></i>
+                <input type="email" id="emailInput" placeholder="Enter your email address (e.g. john@example.com)" />
+              </div>
+              <button class="btn-action" onclick="analyzeEmail()">
+                <span>Scan Email</span> <i class="fa-solid fa-bolt"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Loading State -->
+      <div id="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p id="loading-text" class="text-muted">Analyzing exposure across 140+ databases...</p>
+      </div>
+
+      <!-- Result View -->
+      <div id="results" class="result-container">
+        
+        <!-- Result Banner -->
+        <div id="result-banner" class="alert-banner">
+          <div class="alert-icon" id="banner-icon">⚠️</div>
+          <div class="alert-text">
+            <h3 id="banner-title">Exposure Detected</h3>
+            <p id="banner-desc">Your information was found in multiple security incidents.</p>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <!-- Main Details -->
+          <div class="card">
+            <div class="card-title" id="main-card-title">
+              <i class="fa-solid fa-history"></i> Detailed Analysis
+            </div>
+            <div id="timeline" class="timeline">
+              <!-- Content populated via JS -->
+            </div>
+          </div>
+
+          <!-- Side Metrics -->
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-chart-pie"></i> Risk Score</div>
+            
+            <div class="score-circle" id="score-circle">
+              <span class="score-val" id="score-val">75</span>
+              <span class="score-label" id="score-label">High Risk</span>
+            </div>
+
+            <div id="extra-metrics">
+              <!-- Content populated via JS -->
+              <h5 style="font-size: 14px; margin-bottom: 12px; color: var(--text-dark);">Threat Indicators</h5>
+              <div id="threat-list" class="risk-list">
+                <!-- Items populated via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /results -->
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand-name">Cyber Safe</div>
+        <p class="footer-tagline">Protecting the digital frontier through collective intelligence and advanced threat monitoring.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Platform</div>
+        <a class="footer-link" href="{% url 'home' %}">Home</a>
+        <a class="footer-link" href="{% url 'cyber_crimes' %}">Cyber Crimes</a>
+        <a class="footer-link" href="{% url 'citizen_safety' %}">Citizen Safety</a>
+      </div>
+      <div>
+        <div class="footer-col-title">Resources</div>
+        <a class="footer-link" href="#">Security Disclosure</a>
+        <a class="footer-link" href="#">Twitter</a>
+        <a class="footer-link" href="#">Linkedin</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Cyber Safe. Guardian Intelligence Systems.</div>
+  </footer>
+
+  <script>
+    let currentTab = 'email';
+
+    function switchTab(tab) {
+      currentTab = tab;
+      
+      // Update UI
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`${tab}-panel`).classList.add('active');
+
+      // Reset results
+      document.getElementById('results').style.display = 'none';
+    }
+
+    async function analyzeEmail() {
+      const email = document.getElementById('emailInput').value.trim();
+      if (!email) return alert("Please enter an email.");
+
+      showLoading("Checking 140+ global breach databases...");
+      
+      try {
+        const response = await fetch('{% url "api_email_breach_check" %}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+          body: JSON.stringify({ email })
+        });
+        const data = await response.json();
+        hideLoading();
+
+        if (data.status === 'breached') {
+          displayEmailResults(data);
+        } else if (data.status === 'clean') {
+          displaySafe("Safe Email", "No breaches found for this email address. Your account remains secure.");
+        } else {
+          alert(data.error || "Analysis failed.");
+        }
+      } catch (e) {
+        hideLoading();
+        alert("Connection error.");
+      }
+    }
+
+    async function analyzePhone() {
+      const phone = document.getElementById('phoneInput').value.trim();
+      if (!phone) return alert("Please enter a phone number.");
+
+      showLoading("Analyzing telecom patterns & local breaches...");
+      
+      try {
+        const response = await fetch('{% url "api_analyze_phone" %}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+          body: JSON.stringify({ phone })
+        });
+        const data = await response.json();
+        hideLoading();
+
+        displayPhoneResults(data);
+      } catch (e) {
+        hideLoading();
+        alert("Connection error.");
+      }
+    }
+
+    async function analyzeURL() {
+      const url = document.getElementById('urlInput').value.trim();
+      if (!url) return alert("Please paste a link.");
+
+      showLoading("Scanning URL reputation & AI threat detection...");
+      
+      try {
+        const response = await fetch('{% url "api_analyze_url" %}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+          body: JSON.stringify({ url })
+        });
+        const data = await response.json();
+        hideLoading();
+
+        displayURLResults(data);
+      } catch (e) {
+        hideLoading();
+        alert("Connection error.");
+      }
+    }
+
+    function showLoading(text) {
+      document.getElementById('results').style.display = 'none';
+      const loader = document.getElementById('loading');
+      loader.style.display = 'flex';
+      document.getElementById('loading-text').textContent = text;
+      
+      // Disable buttons
+      document.querySelectorAll('.btn-action').forEach(b => b.disabled = true);
+    }
+
+    function hideLoading() {
+      document.getElementById('loading').style.display = 'none';
+      document.querySelectorAll('.btn-action').forEach(b => b.disabled = false);
+    }
+
+    function displaySafe(title, desc) {
+      const res = document.getElementById('results');
+      res.style.display = 'block';
+      
+      const banner = document.getElementById('result-banner');
+      banner.className = 'alert-banner success';
+      document.getElementById('banner-icon').innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+      document.getElementById('banner-title').textContent = title;
+      document.getElementById('banner-desc').textContent = desc;
+      
+      document.getElementById('main-card-title').innerHTML = '<i class="fa-solid fa-shield-heart"></i> Protection Status';
+      document.getElementById('timeline').innerHTML = '<p class="text-muted" style="padding: 20px;">We found no immediate threats. Keep your security high by rotating passwords regularly.</p>';
+      
+      document.getElementById('score-val').textContent = '10';
+      document.getElementById('score-label').textContent = 'SAFE';
+      document.getElementById('score-circle').style.borderColor = 'var(--green)';
+      document.getElementById('score-circle').style.color = 'var(--green)';
+      document.getElementById('threat-list').innerHTML = '<div class="risk-item"><i class="fa-solid fa-check text-green"></i> Verified Secure</div>';
+    }
+
+    function displayEmailResults(data) {
+      const res = document.getElementById('results');
+      res.style.display = 'block';
+      
+      const banner = document.getElementById('result-banner');
+      banner.className = 'alert-banner danger';
+      document.getElementById('banner-icon').innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+      document.getElementById('banner-title').textContent = "Email Compromised";
+      document.getElementById('banner-desc').textContent = `Found in ${data.breaches.length} known data leaks.`;
+      
+      const timeline = document.getElementById('timeline');
+      timeline.innerHTML = '';
+      data.breaches.forEach((b, idx) => {
+        const item = document.createElement('div');
+        item.className = 'timeline-item';
+        item.innerHTML = `
+          <div class="timeline-line">
+            <div class="dot" style="background: var(--red)"></div>
+            ${idx < data.breaches.length - 1 ? '<div class="connector"></div>' : ''}
+          </div>
+          <div class="timeline-content">
+            <div class="date">${b.date || 'Unknown Date'}</div>
+            <div class="title">${b.name}</div>
+            <div class="desc">Your email was exposed in the ${b.name} security incident. Leaked data: ${b.data_leaked || 'Not specified'}.</div>
+          </div>
+        `;
+        timeline.appendChild(item);
+      });
+
+      const score = Math.min(30 + data.breaches.length * 20, 100);
+      updateScore(score);
+      
+      const threats = document.getElementById('threat-list');
+      threats.innerHTML = data.breaches.slice(0, 3).map(b => `
+        <div class="risk-item">
+          <i class="fa-solid fa-user-shield text-red"></i> ${b.name} Incident
+        </div>
+      `).join('');
+    }
+
+    function displayPhoneResults(data) {
+      const res = document.getElementById('results');
+      res.style.display = 'block';
+      
+      const isBreached = data.breach.is_breached;
+      const patterns = data.patterns.pattern_flags || [];
+      
+      const banner = document.getElementById('result-banner');
+      banner.className = (isBreached || patterns.length > 0) ? 'alert-banner warning' : 'alert-banner success';
+      document.getElementById('banner-icon').innerHTML = isBreached ? '⚠️' : '<i class="fa-solid fa-check"></i>';
+      document.getElementById('banner-title').textContent = isBreached ? "Phone Exposure Found" : "Phone Security Audit";
+      document.getElementById('banner-desc').textContent = isBreached ? "Your number was found in local leak databases." : "No known breaches or suspicious patterns found.";
+
+      const timeline = document.getElementById('timeline');
+      timeline.innerHTML = '';
+      
+      const allSignals = [];
+      if (isBreached) {
+        data.breach.breaches.forEach(b => allSignals.push({ title: b.name, desc: `Number found in ${b.name}. Data classes: ${b.data_classes?.join(', ')}`, color: 'var(--red)' }));
+      }
+      patterns.forEach(p => allSignals.push({ title: "Suspicious Pattern", desc: p, color: 'var(--orange)' }));
+      
+      if (allSignals.length === 0) {
+        timeline.innerHTML = '<p class="text-muted p-4">No suspicious activity detected for this number.</p>';
+      } else {
+        allSignals.forEach((s, idx) => {
+          const item = document.createElement('div');
+          item.className = 'timeline-item';
+          item.innerHTML = `
+            <div class="timeline-line">
+              <div class="dot" style="background: ${s.color}"></div>
+              ${idx < allSignals.length - 1 ? '<div class="connector"></div>' : ''}
+            </div>
+            <div class="timeline-content">
+              <div class="date">INDICATOR FOUND</div>
+              <div class="title">${s.title}</div>
+              <div class="desc">${s.desc}</div>
+            </div>
+          `;
+          timeline.appendChild(item);
+        });
+      }
+
+      updateScore(data.final_risk_score);
+      
+      const threats = document.getElementById('threat-list');
+      threats.innerHTML = patterns.concat(isBreached ? ["Found in Data Breach"] : []).slice(0, 3).map(p => `
+        <div class="risk-item">
+          <i class="fa-solid fa-circle-exclamation" style="color: var(--orange)"></i> ${p}
+        </div>
+      `).join('');
+    }
+
+    function displayURLResults(data) {
+      const res = document.getElementById('results');
+      res.style.display = 'block';
+      
+      const verdict = data.verdict;
+      const banner = document.getElementById('result-banner');
+      banner.className = `alert-banner ${verdict.color === 'red' ? 'danger' : verdict.color === 'orange' ? 'warning' : 'success'}`;
+      document.getElementById('banner-icon').innerHTML = verdict.color === 'green' ? '<i class="fa-solid fa-check"></i>' : '⚠️';
+      document.getElementById('banner-title').textContent = verdict.verdict;
+      document.getElementById('banner-desc').textContent = verdict.summary;
+
+      const timeline = document.getElementById('timeline');
+      timeline.innerHTML = '';
+      
+      const reasons = verdict.reasons || [];
+      if (reasons.length === 0) {
+        timeline.innerHTML = '<p class="text-muted p-4">Clean reputation across major security databases.</p>';
+      } else {
+        reasons.forEach((r, idx) => {
+          const item = document.createElement('div');
+          item.className = 'timeline-item';
+          item.innerHTML = `
+            <div class="timeline-line">
+              <div class="dot" style="background: ${verdict.color}"></div>
+              ${idx < reasons.length - 1 ? '<div class="connector"></div>' : ''}
+            </div>
+            <div class="timeline-content">
+              <div class="date">RISK FACTOR</div>
+              <div class="title">Detection Engine Flag</div>
+              <div class="desc">${r}</div>
+            </div>
+          `;
+          timeline.appendChild(item);
+        });
+      }
+
+      updateScore(verdict.score);
+      
+      const threats = document.getElementById('threat-list');
+      threats.innerHTML = reasons.slice(0, 3).map(r => `
+        <div class="risk-item">
+          <i class="fa-solid fa-shield-virus" style="color: var(--red)"></i> ${r}
+        </div>
+      `).join('');
+    }
+
+    function updateScore(val) {
+      const circle = document.getElementById('score-circle');
+      const scoreVal = document.getElementById('score-val');
+      const scoreLabel = document.getElementById('score-label');
+      
+      scoreVal.textContent = val;
+      
+      if (val >= 70) {
+        scoreLabel.textContent = "High Risk";
+        circle.style.borderColor = 'var(--red)';
+        circle.style.color = 'var(--red)';
+      } else if (val >= 40) {
+        scoreLabel.textContent = "Caution";
+        circle.style.borderColor = 'var(--orange)';
+        circle.style.color = 'var(--orange)';
+      } else {
+        scoreLabel.textContent = "Safe";
+        circle.style.borderColor = 'var(--green)';
+        circle.style.color = 'var(--green)';
+      }
+    }
+
+    // Handle initial tab from URL
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get('tab');
+      if (tab && ['email', 'phone', 'url'].includes(tab)) {
+        // Find the button and click it to trigger logic
+        const btn = document.querySelector(`.tab-btn[onclick*="${tab}"]`);
+        if (btn) btn.click();
+      }
+    });
+
+    // Allow Enter key
+    ['emailInput', 'phoneInput', 'urlInput'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          if (id === 'emailInput') analyzeEmail();
+          if (id === 'phoneInput') analyzePhone();
+          if (id === 'urlInput') analyzeURL();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

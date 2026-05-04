@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Email Breach Audit - CyberSafe{% endblock %}
+
+{% block content %}
+<section class="cyber-section min-vh-100 d-flex align-items-center py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <!-- Simple Header -->
+                <div class="mb-5 reveal">
+                    <div class="cyber-badge mb-3 mx-auto" style="border-color: var(--cyber-blue-border); color: var(--cyber-blue);">
+                        <i class="fa-solid fa-radar me-2 pulse-slow"></i> Email Intelligence Engine
+                    </div>
+                    <h1 class="display-4 fw-bold text-white mb-3">Is your identity <span class="text-cyber">exposed?</span></h1>
+                    <p class="text-secondary lead mx-auto" style="max-width: 600px;">
+                        We scan thousands of global data breaches to determine if your credentials are in the hands of malicious actors.
+                    </p>
+                </div>
+
+                <!-- Simple Input Area -->
+                <form id="emailForm" class="search-container mb-5 reveal" onsubmit="event.preventDefault(); scanEmail();">
+                    <div class="input-group-minimal cyber-theme">
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-at"></i>
+                            <input type="email" id="emailInput" placeholder="Enter your email address (e.g. john@example.com)" autocomplete="off" required>
+                        </div>
+                        <button type="submit" id="emailScanBtn" class="btn-minimal cyber">
+                            <span>Scan Email</span>
+                            <i class="fa-solid fa-bolt"></i>
+                        </button>
+                    </div>
+                    <div id="emailError" class="text-danger small mt-3" style="display:none;"></div>
+                </form>
+
+                <!-- Simple Loading -->
+                <div id="emailLoading" style="display:none;" class="py-4">
+                    <div class="spinner-custom cyber mb-3"></div>
+                    <p class="text-secondary small">Consulting global breach records...</p>
+                </div>
+
+                <!-- Simple Results -->
+                <div id="emailResultsArea" style="display:none;" class="reveal">
+                    <div class="result-card p-4 rounded-4 mb-4">
+                        <div id="emailStatusBanner" class="mb-4"></div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="metric-box">
+                                    <div class="text-secondary small mb-1">BREACH COUNT</div>
+                                    <div id="breachCountVal" class="h2 fw-bold text-white mb-0">0</div>
+                                    <div id="breachCountLabel" class="small fw-bold mt-1">CLEAN</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="metric-box">
+                                    <div class="text-secondary small mb-1">RISK LEVEL</div>
+                                    <div id="emailRiskLevel" class="h4 fw-bold text-white mb-0">Low</div>
+                                    <div class="text-muted small mt-1">Database Match</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="breachDetails" class="mt-4 text-start">
+                            <h6 class="text-white fw-bold mb-3"><i class="fa-solid fa-history text-cyber me-2"></i>Breach History</h6>
+                            <div id="breachListContent" class="d-flex flex-column gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .input-group-minimal.cyber-theme {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        display: flex;
+        padding: 8px;
+        gap: 10px;
+        transition: all 0.3s ease;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .input-group-minimal.cyber-theme:focus-within {
+        border-color: #00d4ff;
+        box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .input-wrapper {
+        display: flex;
+        align-items: center;
+        flex-grow: 1;
+        padding-left: 20px;
+        gap: 15px;
+    }
+
+    .input-wrapper i {
+        color: #00d4ff;
+        font-size: 1.2rem;
+    }
+
+    .input-wrapper input {
+        background: transparent;
+        border: none;
+        color: white;
+        width: 100%;
+        padding: 12px 0;
+        font-size: 1.1rem;
+        outline: none;
+    }
+
+    .btn-minimal.cyber {
+        background: #00d4ff;
+        color: black;
+        border: none;
+        border-radius: 14px;
+        padding: 10px 25px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-minimal.cyber:hover {
+        background: #00b4d8;
+        transform: scale(1.02);
+    }
+
+    .spinner-custom.cyber {
+        width: 40px;
+        height: 40px;
+        border: 3px solid rgba(0, 212, 255, 0.1);
+        border-top-color: #00d4ff;
+        border-radius: 50%;
+        margin: 0 auto;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .result-card {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+    }
+
+    .metric-box {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        padding: 20px;
+    }
+
+    .breach-item {
+        background: rgba(255, 255, 255, 0.02);
+        border-left: 3px solid #00d4ff;
+        padding: 12px 15px;
+        border-radius: 0 8px 8px 0;
+        font-size: 0.9rem;
+    }
+
+    .text-cyber { color: #00d4ff !important; }
+
+    @media (max-width: 576px) {
+        .input-group-minimal.cyber-theme {
+            flex-direction: column;
+            background: transparent;
+            border: none;
+            padding: 0;
+        }
+        .input-wrapper {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            margin-bottom: 10px;
+        }
+        .btn-minimal.cyber {
+            width: 100%;
+            justify-content: center;
+            padding: 15px;
+        }
+    }
+</style>
+
+<script>
+async function scanEmail() {
+    const input = document.getElementById('emailInput');
+    const email = input.value.trim();
+    const errorDiv = document.getElementById('emailError');
+    const loadingDiv = document.getElementById('emailLoading');
+    const scanBtn = document.getElementById('emailScanBtn');
+    const resultsArea = document.getElementById('emailResultsArea');
+
+    if (!email) {
+        errorDiv.textContent = 'Please enter an email address.';
+        errorDiv.style.display = 'block';
+        return;
+    }
+
+    errorDiv.style.display = 'none';
+    loadingDiv.style.display = 'block';
+    scanBtn.disabled = true;
+    resultsArea.style.display = 'none';
+
+    try {
+        const response = await fetch('{% url "api_email_breach_check" %}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+            body: JSON.stringify({ email })
+        });
+        const data = await response.json();
+        
+        loadingDiv.style.display = 'none';
+        scanBtn.disabled = false;
+        
+        if (data.error) {
+            errorDiv.textContent = data.error;
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        resultsArea.style.display = 'block';
+
+        const banner = document.getElementById('emailStatusBanner');
+        const countVal = document.getElementById('breachCountVal');
+        const countLabel = document.getElementById('breachCountLabel');
+        const riskLevel = document.getElementById('emailRiskLevel');
+        const listContent = document.getElementById('breachListContent');
+
+        const breaches = data.breaches || [];
+        countVal.textContent = breaches.length;
+        riskLevel.textContent = breaches.length > 5 ? 'Critical' : breaches.length > 0 ? 'High' : 'None';
+        
+        if (breaches.length > 0) {
+            banner.innerHTML = `<div class="d-flex align-items-center gap-3 p-3 rounded-4" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2);">
+                <i class="fa-solid fa-circle-xmark text-danger h3 mb-0"></i>
+                <div class="text-start">
+                    <h5 class="text-danger fw-bold mb-0">Email Compromised</h5>
+                    <p class="text-secondary small mb-0">Your email was found in ${breaches.length} security incidents.</p>
+                </div>
+            </div>`;
+            countLabel.textContent = 'EXPOSED';
+            countLabel.style.color = '#ef4444';
+        } else {
+            banner.innerHTML = `<div class="d-flex align-items-center gap-3 p-3 rounded-4" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2);">
+                <i class="fa-solid fa-circle-check text-success h3 mb-0"></i>
+                <div class="text-start">
+                    <h5 class="text-success fw-bold mb-0">Identity Secure</h5>
+                    <p class="text-secondary small mb-0">No public breaches were found for this email address.</p>
+                </div>
+            </div>`;
+            countLabel.textContent = 'CLEAN';
+            countLabel.style.color = '#10b981';
+        }
+
+        listContent.innerHTML = breaches.map(b => `
+            <div class="breach-item">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-white fw-bold">${b.name || 'Unknown Source'}</span>
+                    <span class="text-muted small">${b.date || 'Unknown Date'}</span>
+                </div>
+                <div class="text-secondary small">Data exposed: ${b.data_leaked || 'Email addresses'}</div>
+            </div>
+        `).join('') || '<p class="text-muted small">Your digital footprint is currently secure.</p>';
+
+    } catch (err) {
+        loadingDiv.style.display = 'none';
+        scanBtn.disabled = false;
+        errorDiv.textContent = 'Analysis failed. Please check your connection.';
+        errorDiv.style.display = 'block';
+    }
+}
+
+</script>
+{% endblock %}
