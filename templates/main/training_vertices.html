@@ -1,29 +1,172 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Training Vertices - CyberSafe{% endblock %}
+{% block title %}Training Vertices · CyberResQ Academy{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<link href="{% static 'css/academy.css' %}?v=1.0" rel="stylesheet">
+{% endblock %}
 
 {% block content %}
-<section class="py-5" style="background-color: var(--cloud-white, #CDE4F5); min-height: 100vh;">
-    <div class="container text-center pt-5">
-        <div class="official-badge mb-4 d-inline-flex align-items-center px-3 py-1 rounded-pill" style="background: rgba(26, 95, 158, 0.1); border: 1px solid rgba(26, 95, 158, 0.2); color: var(--corp-blue, #1A5F9E); font-weight: bold; letter-spacing: 1px; text-transform: uppercase; font-size: 0.85rem;">
-            <i class="fas fa-graduation-cap me-2"></i>
-            Coming Soon
+<section class="academy">
+    <div class="container">
+        <!-- Hero -->
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-7">
+                <span class="ac-eyebrow"><span class="dot"></span>CyberResQ Academy · Live</span>
+                <h1 class="ac-title">
+                    <span class="ac-glitch" data-text="Training">Training</span><br>
+                    <span class="grad">Vertices</span>
+                </h1>
+                <p class="ac-lead">
+                    Seven interactive missions built around the scams Indians actually face, from UPI fraud
+                    to fake "digital arrests". Learn in minutes, prove it in a quiz, earn XP and rank up to
+                    <strong class="text-white">Cyber Guardian</strong>.
+                </p>
+                <div class="ac-terminal" aria-hidden="true">
+                    <span class="prompt">cyberresq@academy:~$</span> <span class="out"></span><span class="cursor"></span>
+                </div>
+                <div class="ac-stats">
+                    <div class="ac-stat"><b>{{ modules|length }}</b><span>Modules</span></div>
+                    <div class="ac-stat"><b>{{ total_lessons }}</b><span>Lessons</span></div>
+                    <div class="ac-stat"><b>{{ total_questions }}</b><span>Quiz questions</span></div>
+                    <div class="ac-stat"><b>{{ total_xp }}</b><span>XP to earn</span></div>
+                </div>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a class="ac-btn" id="acContinue" href="{% url 'training_module' modules.0.slug %}">
+                        <i class="fas fa-play"></i><span>Start training</span>
+                    </a>
+                    <a class="ac-btn ghost" href="#acModules"><i class="fas fa-grip"></i><span>Browse modules</span></a>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="ac-panel ac-rank">
+                    <div class="ac-ring">
+                        <svg viewBox="0 0 200 200" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="acRingGrad" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#68ccd9" />
+                                    <stop offset="55%" stop-color="#a78bfa" />
+                                    <stop offset="100%" stop-color="#f9b75c" />
+                                </linearGradient>
+                            </defs>
+                            <circle class="track" cx="100" cy="100" r="86" />
+                            <circle class="bar" cx="100" cy="100" r="86" />
+                        </svg>
+                        <div class="center">
+                            <b id="acXp">0</b>
+                            <span>of {{ total_xp }} XP</span>
+                        </div>
+                    </div>
+                    <div class="text-secondary small text-uppercase" style="letter-spacing:.16em">Your rank</div>
+                    <div class="ac-rank-title" id="acRankTitle">Rookie</div>
+                    <div class="ac-rank-next" id="acRankNext">&nbsp;</div>
+                    <div class="ac-ladder" aria-hidden="true">
+                        {% for rank in ranks %}<div title="{{ rank.title }}"></div>{% endfor %}
+                    </div>
+                    <div class="d-flex justify-content-between mt-3 small text-secondary">
+                        <span>Modules cleared: <b class="text-white" id="acDone">0/{{ modules|length }}</b></span>
+                        <span><i class="fas fa-lock me-1"></i>Saved on this device</span>
+                    </div>
+                </div>
+            </div>
         </div>
-        <h1 class="display-3 fw-bold" style="color: var(--deep-navy, #002A5C);">Training Vertices</h1>
-        <p class="lead mt-3 mx-auto" style="max-width: 600px; color: var(--slate, #333);">
-            Our interactive cybersecurity training modules are currently under development. Check back soon for comprehensive, hands-on training exercises.
-        </p>
-        
-        <div class="mt-5 mb-5">
-            <i class="fas fa-laptop-code fa-6x" style="color: var(--corp-blue, #1A5F9E); opacity: 0.3; filter: drop-shadow(0 0 20px rgba(26, 95, 158, 0.4));"></i>
+
+        <!-- Modules -->
+        <div class="ac-section-head" id="acModules">
+            <div>
+                <h2>Missions</h2>
+                <p>Each mission: short lessons, red flags to remember, then a quiz. Score 80% to clear it.</p>
+            </div>
         </div>
-        
-        <div class="mt-4">
-            <a href="{% url 'home' %}" class="btn btn-primary px-5 py-3 rounded-pill fw-bold shadow" style="background-color: var(--corp-blue, #1A5F9E); border: none;">
-                Return to Dashboard
+
+        <div class="ac-grid">
+            {% for m in modules %}
+            <a class="ac-card" data-slug="{{ m.slug }}" href="{% url 'training_module' m.slug %}" style="--ac: {{ m.color }}">
+                <span class="num">{{ forloop.counter|stringformat:"02d" }}</span>
+                <div class="icon"><i class="fas {{ m.icon }}"></i></div>
+                <h3>{{ m.title }}</h3>
+                <p>{{ m.tagline }}</p>
+                <div class="ac-meta">
+                    <span class="ac-chip">{{ m.level }}</span>
+                    <span class="ac-chip"><i class="far fa-clock me-1"></i>{{ m.minutes }} min</span>
+                    <span class="ac-chip"><i class="fas fa-list-check me-1"></i>{{ m.quiz|length }} Qs</span>
+                    <span class="ac-chip xp">+{{ m.xp }} XP</span>
+                </div>
+                <div class="ac-progress"><i></i></div>
+                <div class="ac-status">Not started</div>
             </a>
+            {% endfor %}
+        </div>
+
+        {% if videos %}
+        <!-- Video lessons (files in static/video/) -->
+        <div class="ac-section-head">
+            <div>
+                <h2>Video Lessons</h2>
+                <p>Watch the animated explainers, then put them to the test in the missions above.</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            {% for v in videos %}
+            <div class="col-md-6 col-xl-4">
+                <div class="ac-video">
+                    <video controls preload="metadata"><source src="{% static v.file %}"></video>
+                    <div class="cap"><i class="fas fa-circle-play me-2 text-info"></i>{{ v.title }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Certificate -->
+        <div class="ac-section-head" id="acCertSection">
+            <div>
+                <h2>Certificate</h2>
+                <p>Clear every mission to unlock your CyberResQ Cyber Guardian certificate.</p>
+            </div>
+            <button type="button" class="ac-btn ghost" id="acReset"><i class="fas fa-rotate-left"></i><span>Reset progress</span></button>
+        </div>
+
+        <div class="ac-panel">
+            <div class="ac-cert-locked" id="acCertLocked">
+                <i class="fas fa-lock d-block"></i>
+                <p class="mb-0">Locked. Clear all {{ modules|length }} missions to generate your certificate.</p>
+            </div>
+            <div id="acCertForm" hidden>
+                <div class="row g-3 align-items-center justify-content-center">
+                    <div class="col-md-6">
+                        <label for="acCertName" class="form-label small text-secondary">Name to print on the certificate</label>
+                        <input type="text" id="acCertName" class="ac-input" maxlength="60" placeholder="Your full name" autocomplete="name">
+                    </div>
+                    <div class="col-md-auto d-flex gap-2 align-self-end">
+                        <button type="button" class="ac-btn" id="acCertGenerate"><i class="fas fa-award"></i><span>Generate</span></button>
+                        <button type="button" class="ac-btn ghost" id="acCertPrint" hidden><i class="fas fa-print"></i><span>Print / Save PDF</span></button>
+                    </div>
+                </div>
+                <div class="ac-cert" id="acCertificate" hidden>
+                    <div class="brand">CYBERRESQ ACADEMY</div>
+                    <h3>Certificate of Completion</h3>
+                    <div>This certifies that</div>
+                    <div class="name" id="acCertNameOut"></div>
+                    <p class="mb-0">has completed all {{ modules|length }} Training Vertices missions and earned the rank of
+                        <strong>Cyber Guardian</strong>, with an average score of <strong id="acCertScore"></strong>.</p>
+                    <div class="meta">
+                        <span>Issued <strong id="acCertDate"></strong></span>
+                        <span>Report cybercrime: <strong>1930</strong> · cybercrime.gov.in</span>
+                    </div>
+                    <div class="seal"><i class="fas fa-shield-halved"></i></div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
+
+{{ hub_data|json_script:"acHubData" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/academy.js' %}?v=1.0"></script>
 {% endblock %}

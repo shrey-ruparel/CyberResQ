@@ -1,187 +1,104 @@
-# CyberResQ - Cyber Security Awareness Platform
+# CyberResQ
 
-CyberSafe is a Django-based web application designed to raise awareness about cyber crimes and provide educational content about cybersecurity threats and prevention measures.
+**India's cyber-safety platform.** Understand cyber threats, check your exposure, practise spotting scams
+and get help fast. Built with Django.
+
+Live: <https://cyberresq.onrender.com>
 
 ## Features
 
-- **Cyber Crime Database**: Comprehensive collection of cyber crimes with detailed descriptions
-- **Trending Crimes**: Display of most viewed cyber crimes
-- **Educational Content**: Detailed information about various types of cyber attacks
-- **Interactive Learning**: Click tracking for popular content
-- **Responsive Design**: Modern, mobile-friendly interface
-- **Admin Panel**: Easy content management through Django admin
+| Area | What it does |
+|---|---|
+| **Cyber Crimes** | Encyclopedia of cyber crimes with how they work, impact, prevention tips and reporting steps. Trending by views. |
+| **Training Vertices (Academy)** | 7 interactive missions (UPI fraud, digital arrest, phishing, investment scams, ransomware, social media, cyber hygiene) with lessons, quizzes, XP, ranks and a printable certificate. Progress is saved in the browser, so no account is needed. |
+| **Message Analyzer** | Paste an SMS/WhatsApp/email and get a phishing verdict with highlighted red flags. Uses a DistilBERT model when available, otherwise a rule-based engine. |
+| **URL Security Scan** | Checks a link against VirusTotal, URLhaus and PhishTank, plus WHOIS age, SSL, look-alike domains and an AI risk summary. |
+| **Phone Exposure Check** | Parses Indian numbers (carrier, line type), flags risky patterns and known leaks. |
+| **Email Breach Check** | Looks up an email in the XposedOrNot breach database. |
+| **Password Strength Scan** | Runs entirely in the browser; passwords are never sent anywhere. |
+| **Phishing Simulation, Risk Calculator, Dark Web, Aadhaar & Citizen Safety guides** | Hands-on awareness pages. |
+| **AI Chatbot** | Google Gemini assistant focused on Indian cyber law and official reporting channels. |
+| **Report / Need Help** | Step-by-step reporting guide pointing to 1930 and cybercrime.gov.in. |
+| **Admin panel** | Manage crimes (with images), chatbot settings and conversation analytics. Audit-logged. |
+| **हिन्दी** | One-click Hindi translation. |
 
-## Technology Stack
+## Run locally
 
-- **Backend**: Django 4.2.7
-- **Frontend**: HTML, CSS, JavaScript, Bootstrap 5
-- **Database**: SQLite (development), PostgreSQL (production ready)
-- **Authentication**: Django Allauth
-- **Forms**: Django Crispy Forms with Bootstrap 5
-- **API**: Django REST Framework
-
-## Installation
-
-### Prerequisites
-
-- Python 3.8 or higher
-- pip (Python package installer)
-- Google Gemini API key (for chatbot functionality)
-
-### Setup Instructions
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/DC-Ayon/Cyber-Safe-Portal.git
-   cd CyberSafe/CyberSafe-Django
-   ```
-
-2. **Create a virtual environment**
-   ```bash
-   python -m venv venv
-   ```
-
-3. **Activate the virtual environment**
-   
-   **Windows:**
-   ```bash
-   venv\Scripts\activate
-   ```
-   
-   **macOS/Linux:**
-   ```bash
-   source venv/bin/activate
-   ```
-
-4. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-5. **Run database migrations**
-   ```bash
-   python manage.py migrate
-   ```
-
-6. **Create a superuser (optional)**
-   ```bash
-   python manage.py createsuperuser
-   ```
-
-7. **Run the development server**
-   ```bash
-   python manage.py runserver
-   ```
-
-8. **Access the application**
-   - Main site: http://127.0.0.1:8000/
-   - Admin panel: http://127.0.0.1:8000/admin/
-
-### Chatbot Setup
-
-9. **Configure the AI Chatbot**
-   - Access: http://127.0.0.1:8000/admin/chatbot/
-   - Click "Customize Bot" to configure:
-     - Google Gemini API key
-     - AI model selection (gemini-1.5-flash recommended)
-     - Custom system prompt for cybersecurity guidance
-   - Test the chatbot using the built-in test interface
-
-## Project Structure
-
-```
-CyberSafe-Django/
-├── cybersafe_project/          # Django project settings
-├── main/                    # Main application
-│   ├── models.py           # Database models
-│   ├── views.py            # View functions
-│   ├── urls.py             # URL routing
-│   └── admin.py            # Admin interface
-├── templates/              # HTML templates
-│   ├── base.html          # Base template
-│   ├── main/              # App-specific templates
-│   └── admin/             # Admin templates
-│       ├── chatbot.html   # Chatbot admin dashboard
-│       └── customize_bot.html # Bot configuration
-├── static/                # Static files (CSS, JS, images)
-│   ├── css/               # Stylesheets including chatbot styles
-│   ├── js/                # JavaScript including chatbot functionality
-│   └── images/
-├── logs/                  # Application logs
-├── manage.py              # Django management script
-└── requirements.txt       # Python dependencies
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+copy .env.example .env          # optional: add API keys
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py setup_data   # sample crimes (+ admin if ADMIN_EMAIL/ADMIN_PASSWORD are set)
+.\.venv\Scripts\python.exe manage.py runserver
 ```
 
-## Key Features
+Open <http://127.0.0.1:8000>. The admin sign-in is at `/admin-access/`.
 
-### Cyber Crime Tracking
-- View count tracking for educational content
-- Trending crimes based on user engagement
-- Detailed crime descriptions and prevention tips
+Run the tests:
 
-### AI-Powered Chatbot
-- **Google Gemini Integration**: Powered by Google's latest AI model (gemini-1.5-flash)
-- **Smart Responses**: Context-aware cybersecurity advice and guidance
-- **Indian Focus**: Specialized knowledge of Indian cyber laws and reporting procedures
-- **Real-time Processing**: Instant responses with conversation tracking
-- **Admin Management**: Easy configuration of API keys, models, and system prompts
-- **Conversation Analytics**: Track response times, success rates, and user engagement
-- **URL Detection**: Automatic conversion of links to clickable elements
-- **Markdown Support**: Rich text formatting with bold text and proper line breaks
+```powershell
+.\.venv\Scripts\python.exe manage.py test main
+```
 
-### Admin Features
-- Add/edit cyber crimes through admin panel
-- Manage user accounts and permissions
-- View analytics and engagement metrics
-- **Chatbot Configuration**: Customize AI settings and system prompts
-- **Conversation Monitoring**: Track chatbot performance and user interactions
-- **Real-time Statistics**: Monitor total conversations, response times, and satisfaction rates
+### Environment variables
 
-### User Interface
-- Modern, responsive design
-- Interactive elements with JavaScript
-- Bootstrap 5 for styling
-- Font Awesome icons
-- **Floating Chatbot Widget**: Always-accessible AI assistant
-- **Responsive Chat Interface**: Works seamlessly on all devices
+All are optional locally; see [.env.example](.env.example).
 
-## API Endpoints
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | Required in production (`DEBUG=false`). |
+| `DEBUG` | Defaults to `true` locally, `false` on Render. |
+| `DATABASE_URL` | Postgres connection string. SQLite is used when unset. |
+| `ALLOWED_HOSTS` | Extra comma-separated hostnames (the Render hostname is added automatically). |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | AI chatbot. A key saved in the admin panel takes priority. |
+| `GROQ_API_KEY`, `VIRUSTOTAL_API_KEY` | Extra signals for the URL and phone scanners. |
+| `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin account created by `setup_data`. |
 
-- `POST /api/increment-clicks/` - Increment view count for a crime
-- `GET /crime/<id>/` - View detailed crime information
-- `GET /crimes/` - List all cyber crimes
-- `GET /` - Home page with trending crimes
+### Optional: ML message classifier
 
-## Contributing
+The analyzer falls back to rules unless the trained model is present at `main/ai_model/saved_model_v3/`.
+To train it:
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-ml.txt
+.\.venv\Scripts\python.exe main\ai_model\train_cybersafe_model.py
+.\.venv\Scripts\python.exe main\ai_model\evaluate_model.py
+```
 
-## License
+### Optional: video lessons
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+Drop `.mp4` or `.webm` files into `static/video/` and they appear on the Academy page automatically.
 
-## Support
+## Deploy to Render
 
-For support and questions, please open an issue on the GitHub repository.
+The repo includes a [render.yaml](render.yaml) blueprint (web service plus a Postgres database):
 
-## Recent Updates
+1. Push this repository to GitHub.
+2. Render Dashboard → **New → Blueprint** → select the repository.
+3. Fill in the optional secrets it asks for (`GEMINI_API_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, …).
 
-- **AI Chatbot Integration**: Complete Google Gemini AI integration with Indian cybersecurity focus
-- **Smart URL Detection**: Automatic conversion of URLs to clickable links in chatbot responses
-- **Conversation Tracking**: Comprehensive logging of user interactions and AI responses
-- **Admin Dashboard**: Real-time chatbot statistics and performance monitoring
-- **System Prompt Management**: Easy customization of AI behavior and knowledge base
-- Fixed view count incrementing issue (was incrementing by 2-3 instead of 1)
-- Added debounce mechanism to prevent rapid clicking
-- Centralized click tracking logic
-<<<<<<< HEAD
-- Improved code organization and documentation 
+[build.sh](build.sh) installs dependencies, collects static files, runs migrations and seeds the starter content.
 
-=======
-- Improved code organization and documentation
->>>>>>> d0922d1940421208cb24edd9b498d0c836b158d2
+> Free-tier notes: the service sleeps after inactivity, Render's free Postgres expires after 30 days (point
+> `DATABASE_URL` at a free Neon database for a permanent one), and uploaded crime images are stored on the
+> instance disk, so they are lost on redeploy.
 
+## Project structure
+
+```
+cysafe_project/      Django settings and root URLs
+main/
+  views.py           Pages and JSON APIs
+  training.py        Academy course content (modules, lessons, quizzes, ranks)
+  models.py          Crimes, chatbot config/conversations, audit log, admin user
+  ai_model/          URL checker, phone checker and the DistilBERT classifier scripts
+  management/        setup_data and maintenance commands
+  tests/             Test suite
+templates/           Django templates (main/, admin/, 404/500)
+static/              CSS, JS (academy.js, fx.js, i18n.js, main.js), images
+```
+
+## Need help now?
+
+If you are a victim of cybercrime in India, call **1930** or report at **[cybercrime.gov.in](https://cybercrime.gov.in)**.

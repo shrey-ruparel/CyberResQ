@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 
-{% block title %}CyberSafe - India's Cybersecurity Platform{% endblock %}
+{% block title %}CyberResQ - India's Cybersecurity Platform{% endblock %}
 
 {% block extra_css %}
 <style>
   /* ══════════════════════════════════════════════════════
-   CYBERSAFE HOMEPAGE — COLOR SCHEME
+   CYBERRESQ HOMEPAGE — COLOR SCHEME
    Deep Navy      #002A5C  Primary brand, hero bg
    Corporate Blue #1A5F9E  Headings, section accents
    Link Blue      #1A7FC1  CTAs, links, info states
@@ -101,6 +101,14 @@
     line-height: 1.08;
     margin-bottom: 8px;
     color: var(--white);
+  }
+
+  /* Laptop widths: keep the headline clear of the absolutely-positioned map */
+  @media (min-width: 992px) and (max-width: 1399px) {
+    .hp-h1 {
+      font-size: clamp(2.6rem, 4.4vw, 4.6rem);
+      max-width: calc(100% - 360px);
+    }
   }
 
   /* Reduce hero text size in Hindi so it doesn't overlap the map */
@@ -1708,6 +1716,19 @@
     }
   }
 
+  /* Narrow laptops: the map becomes a dimmed backdrop so it never covers the CTAs */
+  @media (min-width: 992px) and (max-width: 1199px) {
+    .hero-map-accent {
+      z-index: 1 !important;
+      opacity: 0.4 !important;
+      pointer-events: none !important;
+    }
+
+    .hero-left {
+      z-index: 3 !important;
+    }
+  }
+
   @media (max-width: 991px) {
     #hero-section {
       display: flex !important;
@@ -2081,7 +2102,7 @@
             You Don't Have to Be.
           </h1>
           <p class="hp-p light-text" style="max-width:620px; margin-bottom:12px;">
-            CyberSafe is unified platform to understand threats, prevent attacks, and respond instantly —
+            CyberResQ is unified platform to understand threats, prevent attacks, and respond instantly —
             powered
             by real intelligence.
           </p>
@@ -2289,7 +2310,7 @@
           Every few minutes, a new victim loses their savings, identity, or data to a cyber criminal who never shows
           their face.
         </p>
-        <div class="closing-bar">CyberSafe exists to change that.</div>
+        <div class="closing-bar">CyberResQ exists to change that.</div>
       </div>
       <div>
         <div class="impact-line">
@@ -2372,7 +2393,7 @@
   <!-- ════════════ S04 · POWER MODULES ════════════ -->
 <section class="hp-section light" style="padding:80px 0;">
   <div class="container">
-    <div class="hp-label" style="color:var(--corp-blue);">What CyberSafe Does</div>
+    <div class="hp-label" style="color:var(--corp-blue);">What CyberResQ Does</div>
     <h2 class="hp-h2" style="color:var(--deep-navy);">One Platform. Complete Cyber Protection.</h2>
     <div class="modules-grid">
       <div class="module-card" style="background:var(--deep-navy); color:#fff;">
@@ -2702,7 +2723,7 @@
     <div class="hp-grid-2" style="align-items:start;">
       <div>
         <p class="trust-tagline">
-          CyberSafe is not just a platform — it's a global cyber resilience initiative. Built to protect
+          CyberResQ is not just a platform — it's a global cyber resilience initiative. Built to protect
           citizens, support law enforcement, and enable public-private cyber defense.
         </p>
         <div class="pillars">

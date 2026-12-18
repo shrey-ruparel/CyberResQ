@@ -1,5 +1,5 @@
 /* ============================================================
-   CYBERSAFE — CYBER-TECH UI ENGINE
+   CYBERRESQ — CYBER-TECH UI ENGINE
    IntersectionObserver reveal system, animated counters,
    parallax, cursor glow, navbar scroll effects
    ============================================================ */
@@ -259,11 +259,11 @@ class Chatbot {
         toggleBtn.id = 'chatbot-toggle';
         toggleBtn.className = 'chatbot-toggle';
         toggleBtn.innerHTML = '<i class="fas fa-comment"></i>';
-        toggleBtn.title = 'Chat with CyberSafe AI';
+        toggleBtn.title = 'Chat with CyberResQ AI';
         
         const label = document.createElement('div');
         label.className = 'chatbot-toggle-label';
-        label.innerText = 'CyberSafe Chatbot';
+        label.innerText = 'CyberResQ Chatbot';
 
         wrapper.appendChild(toggleBtn);
         wrapper.appendChild(label);
@@ -275,7 +275,7 @@ class Chatbot {
         widget.innerHTML = `
             <div class="chatbot-header d-flex justify-content-between align-items-center">
                 <div>
-                    <strong style="color: var(--cyber-blue);">🛡️ CyberSafe AI</strong>
+                    <strong style="color: var(--cyber-blue);">🛡️ CyberResQ AI</strong>
                     <div style="font-size: 0.75rem; color: var(--text-muted);">
                         <span class="pulse-dot" style="width:6px;height:6px;margin-right:5px;"></span>Online
                     </div>
@@ -385,7 +385,7 @@ class Chatbot {
     }
 
     addWelcomeMessage() {
-        this.addMessage("Welcome to <strong>CyberSafe AI</strong>! 🛡️<br>Ask me about cyber crimes, safety tips, or how to report incidents.", 'bot');
+        this.addMessage("Welcome to <strong>CyberResQ AI</strong>! 🛡️<br>Ask me about cyber crimes, safety tips, or how to report incidents.", 'bot');
     }
 
     showTyping() {

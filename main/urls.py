@@ -4,6 +4,7 @@ from . import views
 
 urlpatterns = [
     path('darkweb/', views.dark_web, name='dark_web'),
+    path('privacy/', views.privacy, name='privacy'),
     path('', views.home, name='home'),
     path('cyber-crimes/', views.cyber_crimes, name='cyber_crimes'),
     path('crime/<uuid:crime_id>/', views.crime_detail, name='crime_detail'),
@@ -11,6 +12,7 @@ urlpatterns = [
     path('reporting-guide/', views.reporting_guide, name='reporting_guide'),
     path('risk-calculator/', views.risk_calculator, name='risk_calculator'),
     path('training-vertices/', views.training_vertices, name='training_vertices'),
+    path('training-vertices/<slug:slug>/', views.training_module, name='training_module'),
 
     path('citizen-safety/', views.citizen_safety, name='citizen_safety'),
     path('phishing-simulation/', views.phishing_simulation, name='phishing_simulation'),

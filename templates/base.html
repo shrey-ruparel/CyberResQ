@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}CyberSafe - India's Cybersecurity Platform{% endblock %}</title>
+    <title>{% block title %}CyberResQ - India's Cybersecurity Platform{% endblock %}</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{% static 'images/CyberSafe_icon.png' %}">
@@ -22,8 +22,9 @@
     <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
-    <!-- CyberSafe Design System -->
+    <!-- CyberResQ Design System -->
     <link href="{% static 'css/style.css' %}?v=5.1" rel="stylesheet">
+    <link href="{% static 'css/fx.css' %}?v=1.1" rel="stylesheet">
 
     <!-- Spline 3D Viewer -->
     <script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.58/build/spline-viewer.js"></script>
@@ -116,8 +117,8 @@
     <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
         <div class="container">
             <a class="navbar-brand" href="{% url 'home' %}">
-                <img src="{% static 'images/CyberSafe_icon.png' %}" alt="CyberSafe Logo" class="navbar-logo me-2">
-                CYBER<span style="color: white; opacity: 0.9;">SAFE</span>
+                <img src="{% static 'images/CyberSafe_icon.png' %}" alt="CyberResQ Logo" class="navbar-logo me-2">
+                CYBER<span style="color: white; opacity: 0.9;">RESQ</span>
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -137,6 +138,10 @@
                     <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'citizen_safety' %}active{% endif %}"
                             href="{% url 'citizen_safety' %}" data-i18n="nav.citizen_safety">Citizen Safety</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'training_vertices' or request.resolver_match.url_name == 'training_module' %}active{% endif %}"
+                            href="{% url 'training_vertices' %}">Academy <span class="nav-new-pill">New</span></a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'report_crime' %}active{% endif %}"
@@ -285,9 +290,9 @@
             <div class="row g-5 mb-5">
                 <div class="col-lg-4">
                     <a class="navbar-brand mb-1 d-block" href="{% url 'home' %}">
-                        <img src="{% static 'images/CyberSafe_icon.png' %}" alt="CyberSafe Logo"
+                        <img src="{% static 'images/CyberSafe_icon.png' %}" alt="CyberResQ Logo"
                             class="footer-logo me-2" style="height: 35px;">
-                        CYBER<span style="color: white;">SAFE</span>
+                        CYBER<span style="color: white;">RESQ</span>
                     </a>
                     <p class="text-secondary small" style="line-height: 2;" data-i18n="footer.tagline">
                         An advanced cybersecurity intelligence platform.
@@ -312,21 +317,20 @@
                         <li class="mb-2"><a href="tel:1930" class="text-cyber text-decoration-none small">Helpline:
                                 1930</a></li>
 
-                        <li class="mb-2"><a href="#"
+                        <li class="mb-2"><a href="{% url 'training_vertices' %}"
+                                class="text-secondary text-decoration-none hover-link small">Academy</a></li>
+                        <li class="mb-2"><a href="{% url 'privacy' %}"
                                 class="text-secondary text-decoration-none hover-link small" data-i18n="footer.privacy">Privacy Policy</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-4">
-                    <h6 class="text-white fw-bold mb-4 small text-uppercase" style="letter-spacing: 2px;" data-i18n="footer.newsletter">Newsletter
-                    </h6>
-                    <div class="input-group"
-                        style="border-radius: 12px; overflow: hidden; border: 1px solid rgba(0, 212, 255, 0.15);">
-                        <input type="text" class="form-control border-0 text-white m-0" placeholder="Email address"
-                            data-i18n="footer.email_placeholder"
-                            style="background: rgba(255, 255, 255, 0.03); border-radius: 0; padding-left: 1.25rem; margin: 0; box-shadow: none;">
-                        <button class="btn btn-primary px-4 border-0 m-0" type="button"
-                            style="border-radius: 0; margin: 0;"><i class="fas fa-paper-plane"
-                                style="color: #0f172a;"></i></button>
+                    <h6 class="text-white fw-bold mb-4 small text-uppercase" style="letter-spacing: 2px;">Been scammed?</h6>
+                    <div class="footer-sos">
+                        <p class="text-secondary small mb-3">Report within the first hours. It's the best chance to freeze the money.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="tel:1930" class="footer-sos-btn"><i class="fas fa-phone me-2"></i>Call 1930</a>
+                            <a href="https://cybercrime.gov.in" target="_blank" rel="noopener" class="footer-sos-btn ghost"><i class="fas fa-up-right-from-square me-2"></i>cybercrime.gov.in</a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -336,13 +340,12 @@
         </div>
     </footer>
 
-    </footer>
-
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- CyberSafe Engine -->
+    <!-- CyberResQ Engine -->
     <script src="{% static 'js/main.js' %}?v=5.1"></script>
+    <script src="{% static 'js/fx.js' %}?v=1.0"></script>
 
     {% block extra_js %}{% endblock %}
 

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ module.title }} · CyberResQ Academy{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'css/academy.css' %}?v=1.0" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="academy" style="--ac: {{ module.color }}">
+    <div class="container">
+        <div class="ac-crumb">
+            <a href="{% url 'training_vertices' %}"><i class="fas fa-arrow-left me-2"></i>Training Vertices</a>
+            <span class="mx-2">/</span> Mission {{ module_number|stringformat:"02d" }} of {{ module_count }}
+        </div>
+
+        <div class="row g-4 align-items-end mt-2">
+            <div class="col-lg-8">
+                <span class="ac-eyebrow" style="color: {{ module.color }}; border-color: {{ module.color }}55">
+                    <i class="fas {{ module.icon }}"></i>{{ module.level }}
+                </span>
+                <h1 class="ac-title" style="font-size: clamp(2.2rem, 5vw, 4rem)">
+                    <span class="ac-glitch" data-text="{{ module.title }}">{{ module.title }}</span>
+                </h1>
+                <p class="ac-lead mb-0">{{ module.tagline }}</p>
+            </div>
+            <div class="col-lg-4">
+                <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                    <span class="ac-chip"><i class="far fa-clock me-1"></i>{{ module.minutes }} min</span>
+                    <span class="ac-chip"><i class="fas fa-book-open me-1"></i>{{ module.lessons|length }} lessons</span>
+                    <span class="ac-chip"><i class="fas fa-list-check me-1"></i>{{ module.quiz|length }} questions</span>
+                    <span class="ac-chip xp" style="--ac: {{ module.color }}">+{{ module.xp }} XP</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="ac-steps" role="tablist">
+            {% for lesson in module.lessons %}
+            <button type="button" class="ac-step" role="tab">
+                <small>Lesson {{ forloop.counter }}</small>{{ lesson.title|truncatechars:34 }}
+            </button>
+            {% endfor %}
+            <button type="button" class="ac-step" role="tab"><small>Final</small><i class="fas fa-bolt me-1"></i>Quiz</button>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="ac-panel ac-stage">
+                    {% for lesson in module.lessons %}
+                    <div class="ac-pane ac-lesson" role="tabpanel">
+                        <h2>{{ lesson.title }}</h2>
+                        <p class="body">{{ lesson.body }}</p>
+                        <ul class="ac-points">
+                            {% for point in lesson.points %}
+                            <li><i class="fas fa-circle-check"></i><span>{{ point }}</span></li>
+                            {% endfor %}
+                        </ul>
+                        {% if forloop.last %}
+                        <div class="ac-flags">
+                            <h5><i class="fas fa-triangle-exclamation me-2"></i>Red flags to remember</h5>
+                            <ul>{% for flag in module.red_flags %}<li>{{ flag }}</li>{% endfor %}</ul>
+                        </div>
+                        {% endif %}
+                        <div class="ac-nav">
+                            {% if forloop.first %}<span></span>{% else %}
+                            <button type="button" class="ac-btn ghost" data-go="-1"><i class="fas fa-arrow-left"></i><span>Back</span></button>
+                            {% endif %}
+                            <button type="button" class="ac-btn" data-go="1">
+                                <span>{% if forloop.last %}Take the quiz{% else %}Next lesson{% endif %}</span>
+                                <i class="fas {% if forloop.last %}fa-bolt{% else %}fa-arrow-right{% endif %}"></i>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div class="ac-pane" role="tabpanel">
+                        <div id="acQuiz"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="ac-panel ac-side">
+                    <h6>Need help right now?</h6>
+                    <p class="text-secondary small mb-3">If you've already lost money or shared details, act fast. The first hours matter most.</p>
+                    <a class="ac-btn w-100 justify-content-center mb-2" href="tel:1930"><i class="fas fa-phone"></i><span>Call 1930</span></a>
+                    <a class="ac-btn ghost w-100 justify-content-center" href="https://cybercrime.gov.in" target="_blank" rel="noopener">
+                        <i class="fas fa-up-right-from-square"></i><span>cybercrime.gov.in</span>
+                    </a>
+                    <hr class="border-secondary opacity-25 my-4">
+                    <h6>Practice with real tools</h6>
+                    <div class="d-grid gap-2 mt-3">
+                        <a class="ac-btn ghost" href="{% url 'message_analyzer' %}"><i class="fas fa-message"></i><span>Message Analyzer</span></a>
+                        <a class="ac-btn ghost" href="{% url 'url_security_scan' %}"><i class="fas fa-link"></i><span>URL Security Scan</span></a>
+                        <a class="ac-btn ghost" href="{% url 'phishing_simulation' %}"><i class="fas fa-fish-fins"></i><span>Phishing Simulation</span></a>
+                    </div>
+                    <p class="small text-secondary mt-4 mb-0"><i class="fas fa-keyboard me-2"></i>Quiz tip: press 1–4 to answer and Enter to continue.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{ module_data|json_script:"acModuleData" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/academy.js' %}?v=1.0"></script>
+{% endblock %}

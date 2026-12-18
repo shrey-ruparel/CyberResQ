@@ -47,3 +47,5 @@ dist/
 # AI model files (IMPORTANT)
 main/ai_model/saved_model_v3/
 *.safetensors
+# Keep the example env file
+!.env.example

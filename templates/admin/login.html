@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Admin Login - CyberSafe{% endblock %}
+{% block title %}Admin Login - CyberResQ{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -254,10 +254,10 @@
 
     <div class="login-card">
         <div class="login-badge">
-            <img src="{% static 'images/CyberSafe_icon.png' %}" alt="CyberSafe Logo">
+            <img src="{% static 'images/CyberSafe_icon.png' %}" alt="CyberResQ Logo">
         </div>
         <h4 class="login-title">Admin Access</h4>
-        <p class="login-subtitle">Secure login for CyberSafe administrators</p>
+        <p class="login-subtitle">Secure login for CyberResQ administrators</p>
 
         <form method="post" action="{% url 'admin_login' %}">
             {% csrf_token %}

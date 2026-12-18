@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Privacy Policy · CyberResQ{% endblock %}
+
+{% block content %}
+<section class="fx-page">
+    <div class="container">
+        <span class="ac-eyebrow" style="display:inline-flex;gap:8px;padding:6px 14px;border:1px solid rgba(104,204,217,.3);border-radius:999px;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:#68ccd9">
+            <i class="fas fa-user-shield"></i>Privacy
+        </span>
+        <h1 class="display-4 text-white mt-3">Privacy Policy</h1>
+        <div class="fx-prose">
+            <p class="lead text-secondary">CyberResQ is a free cyber-safety awareness platform. You don't need an account to use it,
+                and we try to collect as little as possible. This page explains what each tool does with what you type.</p>
+
+            <h2>What we store</h2>
+            <ul>
+                <li><strong>AI chatbot:</strong> your messages and the bot's replies are saved with your IP address and browser
+                    user-agent so we can limit abuse (20 messages per minute) and improve answers. Please don't share
+                    passwords, OTPs, card numbers or other secrets with the chatbot.</li>
+                <li><strong>Crime pages:</strong> we count how often each crime page is opened. The count is anonymous.</li>
+                <li><strong>Academy progress:</strong> stored only in your own browser (localStorage). It never reaches our servers.
+                    Clearing your browser data or pressing "Reset progress" deletes it.</li>
+                <li><strong>Admin accounts:</strong> administrator sign-ins and actions are logged for security.</li>
+            </ul>
+
+            <h2>Third-party services the tools use</h2>
+            <ul>
+                <li><strong>Email breach check:</strong> the email address you enter is sent to the
+                    <a href="https://xposedornot.com" target="_blank" rel="noopener">XposedOrNot</a> breach database to look it up.</li>
+                <li><strong>URL security scan:</strong> the link you enter may be checked against VirusTotal, URLhaus and PhishTank,
+                    a WHOIS lookup, and an AI risk analysis (Groq).</li>
+                <li><strong>AI chatbot:</strong> messages are processed by Google Gemini to generate replies.</li>
+                <li><strong>Hindi translation:</strong> choosing हि loads Google Translate, which processes the page text.</li>
+            </ul>
+            <p>The phone exposure check, password strength scan and message analyzer run on CyberResQ's own servers. Passwords
+                you test are checked in your browser and are not sent or stored.</p>
+
+            <h2>Cookies</h2>
+            <p>We use a session cookie for admin sign-in, a CSRF security cookie, and a <code>googtrans</code> cookie that remembers
+                your language choice. We do not use advertising or tracking cookies.</p>
+
+            <h2>Report a crime</h2>
+            <p>CyberResQ is not a government service and cannot register complaints. To report cybercrime in India call
+                <strong>1930</strong> or file at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a>.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,12 +1,12 @@
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
 from main.models import CyberCrime, ChatbotConfig
-import uuid
+import os
 
 User = get_user_model()
 
 class Command(BaseCommand):
-    help = 'Set up initial data for CySafe application'
+    help = 'Set up initial data for CyberResQ application'
 
     def handle(self, *args, **options):
         self.stdout.write('Setting up initial data for CySafe...')
@@ -23,24 +23,25 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS('Successfully set up initial data!'))
 
     def create_admin_user(self):
-        try:
-            admin_user = User.objects.create_user(
-                username='admin',
-                email='cybersafeadmin@deepcytes.uk.in',
-                password='CyberSafeAdmin2024!',
-                is_staff=True,
-                is_superuser=True
-            )
-            self.stdout.write(f'Created admin user: {admin_user.email}')
-        except Exception as e:
-            self.stdout.write(f'Admin user already exists or error: {e}')
+        # Credentials come from the environment so no password lives in the repo.
+        username = os.environ.get('ADMIN_USERNAME', 'admin')
+        email = os.environ.get('ADMIN_EMAIL')
+        password = os.environ.get('ADMIN_PASSWORD')
+        if not (email and password):
+            self.stdout.write('Skipping admin user: set ADMIN_EMAIL and ADMIN_PASSWORD to create one.')
+            return
+        if User.objects.filter(username=username).exists():
+            self.stdout.write(f'Admin user "{username}" already exists')
+            return
+        admin_user = User.objects.create_superuser(username=username, email=email, password=password)
+        self.stdout.write(f'Created admin user: {admin_user.email}')
 
     def create_sample_crimes(self):
         sample_crimes = [
             {
                 'type': 'Phishing Email Scam',
                 'description': 'Fraudulent emails that appear to be from legitimate organizations to steal sensitive information like passwords, credit card numbers, and personal data.',
-                'category': 'email_fraud',
+                'category': 'phishing',
                 'severity': 'high',
                 'prevention_tips': [
                     'Never click on suspicious links in emails',
@@ -60,7 +61,7 @@ class Command(BaseCommand):
             {
                 'type': 'UPI Payment Fraud',
                 'description': 'Scammers create fake UPI payment links or QR codes to steal money from victims\' bank accounts.',
-                'category': 'financial_fraud',
+                'category': 'card_fraud',
                 'severity': 'critical',
                 'prevention_tips': [
                     'Never share UPI PIN with anyone',
@@ -80,7 +81,7 @@ class Command(BaseCommand):
             {
                 'type': 'Social Media Account Hacking',
                 'description': 'Unauthorized access to social media accounts to steal personal information or spread malicious content.',
-                'category': 'personal_data',
+                'category': 'identity_theft',
                 'severity': 'medium',
                 'prevention_tips': [
                     'Use strong, unique passwords',
@@ -120,7 +121,7 @@ class Command(BaseCommand):
             {
                 'type': 'Ransomware Attack',
                 'description': 'Malicious software that encrypts files and demands payment to restore access to the victim\'s data.',
-                'category': 'system_attack',
+                'category': 'ransomware',
                 'severity': 'critical',
                 'prevention_tips': [
                     'Keep software and systems updated',
@@ -140,7 +141,7 @@ class Command(BaseCommand):
             {
                 'type': 'Cyberbullying and Harassment',
                 'description': 'Online harassment, threats, or bullying through social media, messaging apps, or other digital platforms.',
-                'category': 'harassment',
+                'category': 'cyber_bullying',
                 'severity': 'high',
                 'prevention_tips': [
                     'Block and report harassers',
@@ -161,24 +162,32 @@ class Command(BaseCommand):
 
         for crime_data in sample_crimes:
             try:
-                crime = CyberCrime.objects.create(
-                    id=uuid.uuid4(),
-                    type=crime_data['type'],
-                    description=crime_data['description'],
-                    category=crime_data['category'],
-                    severity=crime_data['severity'],
-                    prevention_tips=crime_data['prevention_tips'],
-                    reporting_steps=crime_data['reporting_steps']
-                )
+                if CyberCrime.objects.filter(type=crime_data['type']).exists():
+                    self.stdout.write(f'Crime already exists: {crime_data["type"]}')
+                    continue
+                fields = {
+                    'type': crime_data['type'],
+                    'description': crime_data['description'],
+                    'category': crime_data['category'],
+                    'severity': crime_data['severity'],
+                }
+                for i, tip in enumerate(crime_data['prevention_tips'][:6], start=1):
+                    fields[f'prevention_tip_{i}'] = tip
+                for i, step in enumerate(crime_data['reporting_steps'][:6], start=1):
+                    fields[f'reporting_step_{i}'] = step
+                crime = CyberCrime.objects.create(**fields)
                 self.stdout.write(f'Created crime: {crime.type}')
             except Exception as e:
                 self.stdout.write(f'Error creating crime {crime_data["type"]}: {e}')
 
     def create_chatbot_config(self):
+        if ChatbotConfig.objects.exists():
+            self.stdout.write('Chatbot configuration already exists')
+            return
         try:
             config = ChatbotConfig.objects.create(
                 gemini_model='gemini-2.5-pro',
-                system_prompt="You are CyberSafe AI Assistant, an expert cybersecurity advisor. Provide helpful, accurate information about cyber threats, prevention tips, and reporting procedures. Always prioritize user safety and direct them to official channels when needed."
+                system_prompt="You are CyberResQ AI Assistant, an expert cybersecurity advisor. Provide helpful, accurate information about cyber threats, prevention tips, and reporting procedures. Always prioritize user safety and direct them to official channels when needed."
             )
             self.stdout.write('Created chatbot configuration')
         except Exception as e:

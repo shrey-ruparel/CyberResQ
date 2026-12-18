@@ -1,0 +1,8 @@
+# Heavy ML stack: only needed to train or run the DistilBERT message classifier.
+-r requirements.txt
+torch==2.8.0
+transformers==4.56.2
+datasets==4.8.5
+scikit-learn==1.7.2
+pandas==2.3.3
+numpy==2.3.3

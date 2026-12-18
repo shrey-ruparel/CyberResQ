@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse, HttpResponse
+from django.http import JsonResponse, HttpResponse, Http404
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.core.paginator import Paginator
@@ -10,7 +10,9 @@ from django.db import connection
 from django.utils import timezone
 from django.contrib import messages
 from django.conf import settings
+from django.urls import reverse
 import json
+import re
 import sys
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
@@ -20,6 +22,7 @@ from .models import (
     ChatbotConfig, ChatbotConversation, AuditLog
 )
 from .forms import ChatbotConfigForm
+from . import training
 from .utils import log_audit_action, get_client_ip, sanitize_input
 
 load_dotenv()
@@ -64,9 +67,75 @@ def home(request):
     return render(request, 'main/home.html', context)
 
 
+# Optional video lessons: drop .mp4/.webm files into static/video/ and they
+# appear on the Academy page. Titles come from the file names.
+VIDEO_EXTENSIONS = ('.mp4', '.webm')
+
+
+def _training_videos():
+    import os
+    video_dir = os.path.join(settings.BASE_DIR, 'static', 'video')
+    if not os.path.isdir(video_dir):
+        return []
+    videos = []
+    for name in sorted(os.listdir(video_dir)):
+        if name.lower().endswith(VIDEO_EXTENSIONS):
+            title = os.path.splitext(name)[0].replace('_', ' ').replace('-', ' ').strip()
+            videos.append({'file': f'video/{name}', 'title': title.title()})
+    return videos
+
+
 def training_vertices(request):
-    """Training Vertices page view"""
-    return render(request, 'main/training_vertices.html')
+    """CyberResQ Academy hub: interactive training modules."""
+    total_lessons = sum(len(m['lessons']) for m in training.MODULES)
+    total_questions = sum(len(m['quiz']) for m in training.MODULES)
+    return render(request, 'main/training_vertices.html', {
+        'modules': training.MODULES,
+        'ranks': training.RANKS,
+        'total_xp': training.total_xp(),
+        'total_lessons': total_lessons,
+        'total_questions': total_questions,
+        'videos': _training_videos(),
+        'hub_data': {
+            'totalXp': training.total_xp(),
+            'pass': training.PASS_PERCENT,
+            'ranks': training.RANKS,
+            'modules': [
+                {
+                    'slug': m['slug'],
+                    'xp': m['xp'],
+                    'lessons': len(m['lessons']),
+                    'url': reverse('training_module', args=[m['slug']]),
+                }
+                for m in training.MODULES
+            ],
+        },
+    })
+
+
+def training_module(request, slug):
+    """A single Academy module: lessons followed by a quiz."""
+    module = training.MODULES_BY_SLUG.get(slug)
+    if module is None:
+        raise Http404('Training module not found')
+    index = training.MODULES.index(module)
+    next_module = training.MODULES[index + 1] if index + 1 < len(training.MODULES) else None
+    return render(request, 'main/training_module.html', {
+        'module': module,
+        'module_number': index + 1,
+        'module_count': len(training.MODULES),
+        'next_module': next_module,
+        'pass_percent': training.PASS_PERCENT,
+        'module_data': {
+            'slug': module['slug'],
+            'xp': module['xp'],
+            'pass': training.PASS_PERCENT,
+            'lessonCount': len(module['lessons']),
+            'quiz': module['quiz'],
+            'hubUrl': reverse('training_vertices'),
+            'nextUrl': reverse('training_module', args=[next_module['slug']]) if next_module else None,
+        },
+    })
 
 
 def phishing_simulation(request):
@@ -183,6 +252,11 @@ def aadhaar_risk_check(request):
 def password_strength_scan(request):
     """Password strength scan page"""
     return render(request, 'main/password_scan.html')
+
+
+def privacy(request):
+    """Privacy policy: what the tools send where and what is stored."""
+    return render(request, 'main/privacy.html')
 
 
 def dark_web(request):
@@ -635,8 +709,8 @@ def admin_chatbot(request):
     
     if not config:
         config = ChatbotConfig.objects.create(
-            gemini_model='gemini-1.5-flash',
-            system_prompt="You are CyberSafe AI Assistant, a friendly yet professional cybersecurity advisor specializing in Indian cyber safety laws, threats, and prevention. Provide clear, human-like explanations that are informative but not overly long—just enough to cover the essential details. Always prioritize accuracy, practicality, and user safety.\n\nWhen giving advice:\n\nFocus on cyber threats, prevention tips, and safe online practices relevant to India.\n\nUse simple, relatable language without jargon unless necessary.\n\nWhere applicable, include relevant Indian laws (e.g., IT Act 2000) and real-world examples.\n\nWhen asked about reporting cybercrime:\n\nAlways guide users to official Indian government portals only, such as:\n\nNational Cyber Crime Reporting Portal: https://cybercrime.gov.in/\n\nIndian CERT: https://www.cert-in.org.in/\n\nDo not promote or mention non-governmental sites for reporting.\nIf the query is out of scope, politely decline and redirect to safe, official resources."
+            gemini_model=settings.GEMINI_DEFAULT_MODEL,
+            system_prompt="You are CyberResQ AI Assistant, a friendly yet professional cybersecurity advisor specializing in Indian cyber safety laws, threats, and prevention. Provide clear, human-like explanations that are informative but not overly long—just enough to cover the essential details. Always prioritize accuracy, practicality, and user safety.\n\nWhen giving advice:\n\nFocus on cyber threats, prevention tips, and safe online practices relevant to India.\n\nUse simple, relatable language without jargon unless necessary.\n\nWhere applicable, include relevant Indian laws (e.g., IT Act 2000) and real-world examples.\n\nWhen asked about reporting cybercrime:\n\nAlways guide users to official Indian government portals only, such as:\n\nNational Cyber Crime Reporting Portal: https://cybercrime.gov.in/\n\nIndian CERT: https://www.cert-in.org.in/\n\nDo not promote or mention non-governmental sites for reporting.\nIf the query is out of scope, politely decline and redirect to safe, official resources."
         )
     
     # Calculate real statistics
@@ -710,8 +784,8 @@ def chatbot_api(request):
         config = ChatbotConfig.objects.first()
         if not config:
             config = ChatbotConfig.objects.create(
-                gemini_model='gemini-1.5-flash',
-                system_prompt="You are CyberSafe AI Assistant, a friendly yet professional cybersecurity advisor specializing in Indian cyber safety laws, threats, and prevention. Provide clear, human-like explanations that are informative but not overly long—just enough to cover the essential details. Always prioritize accuracy, practicality, and user safety.\n\nWhen giving advice:\n\nFocus on cyber threats, prevention tips, and safe online practices relevant to India.\n\nUse simple, relatable language without jargon unless necessary.\n\nWhere applicable, include relevant Indian laws (e.g., IT Act 2000) and real-world examples.\n\nWhen asked about reporting cybercrime:\n\nAlways guide users to official Indian government portals only, such as:\n\nNational Cyber Crime Reporting Portal: https://cybercrime.gov.in/\n\nIndian CERT: https://www.cert-in.org.in/\n\nDo not promote or mention non-governmental sites for reporting.\nIf the query is out of scope, politely decline and redirect to safe, official resources."
+                gemini_model=settings.GEMINI_DEFAULT_MODEL,
+                system_prompt="You are CyberResQ AI Assistant, a friendly yet professional cybersecurity advisor specializing in Indian cyber safety laws, threats, and prevention. Provide clear, human-like explanations that are informative but not overly long—just enough to cover the essential details. Always prioritize accuracy, practicality, and user safety.\n\nWhen giving advice:\n\nFocus on cyber threats, prevention tips, and safe online practices relevant to India.\n\nUse simple, relatable language without jargon unless necessary.\n\nWhere applicable, include relevant Indian laws (e.g., IT Act 2000) and real-world examples.\n\nWhen asked about reporting cybercrime:\n\nAlways guide users to official Indian government portals only, such as:\n\nNational Cyber Crime Reporting Portal: https://cybercrime.gov.in/\n\nIndian CERT: https://www.cert-in.org.in/\n\nDo not promote or mention non-governmental sites for reporting.\nIf the query is out of scope, politely decline and redirect to safe, official resources."
             )
 
         # Log the attempt immediately for diagnostics
@@ -724,7 +798,9 @@ def chatbot_api(request):
             user_agent=request.META.get('HTTP_USER_AGENT', '')
         )
 
-        if not config.gemini_api_key:
+        # The admin-panel key wins; otherwise fall back to the GEMINI_API_KEY env var.
+        api_key = config.gemini_api_key or settings.GEMINI_API_KEY
+        if not api_key:
             error_msg = 'The AI assistant is not configured yet. Please ask an admin to set the Gemini API key in the Chatbot settings.'
             conversation.bot_response = error_msg
             conversation.error_message = 'Missing API Key'
@@ -732,10 +808,12 @@ def chatbot_api(request):
             return JsonResponse({'response': error_msg})
 
         # Configure Gemini with stored API key
-        genai.configure(api_key=config.gemini_api_key)
-        
-        # Use the saved model from config
-        model_id = config.gemini_model or 'gemini-1.5-flash'
+        genai.configure(api_key=api_key)
+
+        # Retired model ids saved in older configs fall back to the default model.
+        model_id = config.gemini_model
+        if not model_id or model_id in RETIRED_GEMINI_MODELS:
+            model_id = settings.GEMINI_DEFAULT_MODEL
         
         try:
             # Create model without system instruction for better compatibility
@@ -837,14 +915,20 @@ def increment_clicks(request):
         return JsonResponse({'success': False, 'error': str(e)})
 
 
+RETIRED_GEMINI_MODELS = {
+    'gemini-pro', 'gemini-1.0-pro', 'gemini-1.5-flash', 'gemini-1.5-pro',
+    'gemini-2.0-pro', 'gemini-exp-1206',
+}
+
+
 @login_required
 def customize_bot(request):
     """Customize bot configuration page"""
     config = ChatbotConfig.objects.first()
     if not config:
         config = ChatbotConfig.objects.create(
-            gemini_model='gemini-1.5-flash',
-            system_prompt="You are CyberSafe AI Assistant, a friendly yet professional cybersecurity advisor specializing in Indian cyber safety laws, threats, and prevention. Provide clear, human-like explanations that are informative but not overly long—just enough to cover the essential details. Always prioritize accuracy, practicality, and user safety.\n\nWhen giving advice:\n\nFocus on cyber threats, prevention tips, and safe online practices relevant to India.\n\nUse simple, relatable language without jargon unless necessary.\n\nWhere applicable, include relevant Indian laws (e.g., IT Act 2000) and real-world examples.\n\nWhen asked about reporting cybercrime:\n\nAlways guide users to official Indian government portals only, such as:\n\nNational Cyber Crime Reporting Portal: https://cybercrime.gov.in/\n\nIndian CERT: https://www.cert-in.org.in/\n\nDo not promote or mention non-governmental sites for reporting.\nIf the query is out of scope, politely decline and redirect to safe, official resources."
+            gemini_model=settings.GEMINI_DEFAULT_MODEL,
+            system_prompt="You are CyberResQ AI Assistant, a friendly yet professional cybersecurity advisor specializing in Indian cyber safety laws, threats, and prevention. Provide clear, human-like explanations that are informative but not overly long—just enough to cover the essential details. Always prioritize accuracy, practicality, and user safety.\n\nWhen giving advice:\n\nFocus on cyber threats, prevention tips, and safe online practices relevant to India.\n\nUse simple, relatable language without jargon unless necessary.\n\nWhere applicable, include relevant Indian laws (e.g., IT Act 2000) and real-world examples.\n\nWhen asked about reporting cybercrime:\n\nAlways guide users to official Indian government portals only, such as:\n\nNational Cyber Crime Reporting Portal: https://cybercrime.gov.in/\n\nIndian CERT: https://www.cert-in.org.in/\n\nDo not promote or mention non-governmental sites for reporting.\nIf the query is out of scope, politely decline and redirect to safe, official resources."
         )
     
     if request.method == 'POST':
@@ -1041,13 +1125,16 @@ def api_email_breach_check(request):
     else:
         return JsonResponse({'error': 'Method not allowed'}, status=405)
 
+    email = (email or '').strip()
     if not email:
         return JsonResponse({'error': 'Email parameter is required'}, status=400)
+    if len(email) > 254 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        return JsonResponse({'error': 'Please enter a valid email address'}, status=400)
 
-    url = f"https://api.xposedornot.com/v1/breach-analytics?email={email}"
-    
+    url = "https://api.xposedornot.com/v1/breach-analytics"
+
     try:
-        response = requests.get(url, timeout=15)
+        response = requests.get(url, params={'email': email}, timeout=15)
         
         if response.status_code == 404:
             return JsonResponse({'email': email, 'status': 'clean', 'breaches': []})
@@ -1146,4 +1233,4 @@ def api_analyze_phone(request):
         
         return JsonResponse(response)
     except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
+        return JsonResponse({'error': str(e)}, status=500)
