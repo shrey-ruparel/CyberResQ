@@ -46,32 +46,41 @@ class ChatbotTests(TestCase):
         self.assertIn('not configured', response.json()['response'])
 
     @override_settings(GEMINI_API_KEY='env-key', GEMINI_DEFAULT_MODEL='gemini-2.5-flash')
-    @mock.patch('main.views.genai')
-    def test_env_key_and_retired_model_fallback(self, mock_genai):
+    @mock.patch('main.views.gemini_generate', return_value='Phishing is...')
+    def test_env_key_and_retired_model_fallback(self, mock_generate):
         ChatbotConfig.objects.create(gemini_api_key='', gemini_model='gemini-1.5-flash')
-        mock_genai.GenerativeModel.return_value.generate_content.return_value = mock.Mock(text='Phishing is...')
-        post_json(self.client, 'chatbot_api', {'message': 'what is phishing'})
-        mock_genai.configure.assert_called_once_with(api_key='env-key')
-        mock_genai.GenerativeModel.assert_called_once_with('gemini-2.5-flash')
-
+        response = post_json(self.client, 'chatbot_api', {'message': 'what is phishing'})
+        self.assertEqual(response.json()['response'], 'Phishing is...')
+        mock_generate.assert_called_once()
+        api_key, model_id, _prompt = mock_generate.call_args.args
+        self.assertEqual((api_key, model_id), ('env-key', 'gemini-2.5-flash'))
 
     @override_settings(GEMINI_API_KEY='env-key', GEMINI_DEFAULT_MODEL='gemini-new-flash')
-    @mock.patch('main.views.genai')
-    def test_unavailable_model_falls_back_to_next(self, mock_genai):
+    @mock.patch('main.views.gemini_generate')
+    def test_unavailable_model_falls_back_to_next(self, mock_generate):
         ChatbotConfig.objects.create(gemini_api_key='', gemini_model='gemini-old')
-        broken = mock.Mock()
-        broken.generate_content.side_effect = Exception('404 This model models/gemini-old is no longer available')
-        working = mock.Mock()
-        working.generate_content.return_value = mock.Mock(text='Use the official app to check KYC.')
-        mock_genai.GenerativeModel.side_effect = lambda model_id: broken if model_id == 'gemini-old' else working
+
+        def fake(api_key, model_id, prompt):
+            if model_id == 'gemini-old':
+                raise Exception('404 This model models/gemini-old is no longer available')
+            return 'Use the official app to check KYC.'
+        mock_generate.side_effect = fake
 
         response = post_json(self.client, 'chatbot_api', {'message': 'fake KYC SMS?'})
 
         self.assertIn('official app', response.json()['response'])
-        self.assertEqual(
-            [c.args[0] for c in mock_genai.GenerativeModel.call_args_list],
-            ['gemini-old', 'gemini-new-flash'],
-        )
+        self.assertEqual([c.args[1] for c in mock_generate.call_args_list], ['gemini-old', 'gemini-new-flash'])
+
+    @mock.patch('main.views.requests.post')
+    def test_gemini_generate_parses_reply_and_sets_timeout(self, mock_post):
+        from main.views import gemini_generate
+        mock_post.return_value = mock.Mock(status_code=200, json=lambda: {
+            'candidates': [{'content': {'parts': [{'text': 'Hello '}, {'text': 'there'}]}}],
+        })
+        self.assertEqual(gemini_generate('k', 'gemini-x', 'hi'), 'Hello there')
+        _, kwargs = mock_post.call_args
+        self.assertEqual(kwargs['timeout'], 30)
+        self.assertEqual(kwargs['headers']['x-goog-api-key'], 'k')
 
 
 class SetupDataCommandTests(TestCase):

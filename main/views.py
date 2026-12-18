@@ -17,7 +17,7 @@ import re
 import sys
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
-import google.generativeai as genai
+import requests
 from .models import (
     AdminUser, CyberCrime, 
     ChatbotConfig, ChatbotConversation, AuditLog
@@ -810,8 +810,6 @@ def chatbot_api(request):
             conversation.save()
             return JsonResponse({'response': error_msg})
 
-        # Configure Gemini with stored API key
-        genai.configure(api_key=api_key)
 
         # Try the configured model first, then the current defaults. Google retires
         # model ids regularly; a "model not found / no longer available" error moves
@@ -827,7 +825,7 @@ def chatbot_api(request):
             response = None
             for index, model_id in enumerate(candidates):
                 try:
-                    response = genai.GenerativeModel(model_id).generate_content(full_message)
+                    response = gemini_generate(api_key, model_id, full_message)
                     break
                 except Exception as model_error:
                     retired = any(marker in str(model_error).lower()
@@ -838,8 +836,8 @@ def chatbot_api(request):
 
             response_time = time.time() - start_time
 
-            if response and response.text:
-                text = response.text.strip()
+            if response:
+                text = response.strip()
                 cleaned_text = clean_chatbot_response(text)
 
                 conversation.bot_response = cleaned_text
@@ -910,6 +908,34 @@ def increment_clicks(request):
 
 
 GEMINI_FALLBACK_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash']
+GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
+
+
+class GeminiError(Exception):
+    pass
+
+
+def gemini_generate(api_key, model_id, prompt, timeout=30):
+    """Call the Gemini REST API and return the reply text.
+
+    Plain HTTPS (no gRPC SDK) so a slow or unreachable API can't hang a
+    gunicorn worker: the request gives up after `timeout` seconds.
+    """
+    response = requests.post(
+        GEMINI_ENDPOINT.format(model=model_id),
+        headers={'x-goog-api-key': api_key, 'Content-Type': 'application/json'},
+        json={'contents': [{'role': 'user', 'parts': [{'text': prompt}]}]},
+        timeout=timeout,
+    )
+    if response.status_code != 200:
+        try:
+            message = response.json().get('error', {}).get('message', response.text)
+        except ValueError:
+            message = response.text
+        raise GeminiError(f'{response.status_code} {message[:300]}')
+    data = response.json()
+    parts = (data.get('candidates') or [{}])[0].get('content', {}).get('parts', [])
+    return ''.join(part.get('text', '') for part in parts)
 
 RETIRED_GEMINI_MODELS = {
     'gemini-pro', 'gemini-1.0-pro', 'gemini-1.5-flash', 'gemini-1.5-pro',
