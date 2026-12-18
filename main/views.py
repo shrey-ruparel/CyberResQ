@@ -818,6 +818,7 @@ def chatbot_api(request):
         for candidate in [config.gemini_model, settings.GEMINI_DEFAULT_MODEL, *GEMINI_FALLBACK_MODELS]:
             if candidate and candidate not in RETIRED_GEMINI_MODELS and candidate not in candidates:
                 candidates.append(candidate)
+        candidates = candidates[:4]  # 4 x 20s timeout stays under gunicorn's 120s limit
 
         full_message = f"{config.system_prompt}\n\nUser: {user_message}\n\nAssistant:"
 
@@ -828,11 +829,18 @@ def chatbot_api(request):
                     response = gemini_generate(api_key, model_id, full_message)
                     break
                 except Exception as model_error:
-                    retired = any(marker in str(model_error).lower()
-                                  for marker in ('404', 'not found', 'no longer available', 'is not supported'))
-                    if not retired or index == len(candidates) - 1:
+                    # Retired models, overload (503/429) and timeouts are worth retrying
+                    # on another model; a bad key or request is not.
+                    error_text = str(model_error).lower()
+                    retryable = isinstance(model_error, requests.RequestException) or any(
+                        marker in error_text for marker in (
+                            '404', 'not found', 'no longer available', 'is not supported',
+                            '503', '429', '500', 'high demand', 'overloaded', 'unavailable',
+                        )
+                    )
+                    if not retryable or index == len(candidates) - 1:
                         raise
-                    logger.warning('Gemini model %s unavailable, trying next: %s', model_id, model_error)
+                    logger.warning('Gemini model %s failed, trying next: %s', model_id, model_error)
 
             response_time = time.time() - start_time
 
@@ -915,7 +923,7 @@ class GeminiError(Exception):
     pass
 
 
-def gemini_generate(api_key, model_id, prompt, timeout=30):
+def gemini_generate(api_key, model_id, prompt, timeout=20):
     """Call the Gemini REST API and return the reply text.
 
     Plain HTTPS (no gRPC SDK) so a slow or unreachable API can't hang a

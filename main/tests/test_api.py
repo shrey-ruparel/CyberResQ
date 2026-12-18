@@ -79,7 +79,7 @@ class ChatbotTests(TestCase):
         })
         self.assertEqual(gemini_generate('k', 'gemini-x', 'hi'), 'Hello there')
         _, kwargs = mock_post.call_args
-        self.assertEqual(kwargs['timeout'], 30)
+        self.assertEqual(kwargs['timeout'], 20)
         self.assertEqual(kwargs['headers']['x-goog-api-key'], 'k')
 
 
