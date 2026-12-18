@@ -5,7 +5,7 @@ services:
     runtime: python
     plan: free
     buildCommand: ./build.sh
-    startCommand: gunicorn cysafe_project.wsgi:application --workers 2 --timeout 120
+    startCommand: gunicorn cysafe_project.wsgi:application --workers 1 --threads 4 --timeout 120 --max-requests 500 --max-requests-jitter 50
     healthCheckPath: /
     envVars:
       - key: PYTHON_VERSION
