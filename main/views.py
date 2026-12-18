@@ -915,7 +915,7 @@ def increment_clicks(request):
         return JsonResponse({'success': False, 'error': str(e)})
 
 
-GEMINI_FALLBACK_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash']
+GEMINI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest']
 GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
 
 
