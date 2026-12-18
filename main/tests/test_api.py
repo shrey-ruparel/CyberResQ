@@ -55,6 +55,25 @@ class ChatbotTests(TestCase):
         mock_genai.GenerativeModel.assert_called_once_with('gemini-2.5-flash')
 
 
+    @override_settings(GEMINI_API_KEY='env-key', GEMINI_DEFAULT_MODEL='gemini-new-flash')
+    @mock.patch('main.views.genai')
+    def test_unavailable_model_falls_back_to_next(self, mock_genai):
+        ChatbotConfig.objects.create(gemini_api_key='', gemini_model='gemini-old')
+        broken = mock.Mock()
+        broken.generate_content.side_effect = Exception('404 This model models/gemini-old is no longer available')
+        working = mock.Mock()
+        working.generate_content.return_value = mock.Mock(text='Use the official app to check KYC.')
+        mock_genai.GenerativeModel.side_effect = lambda model_id: broken if model_id == 'gemini-old' else working
+
+        response = post_json(self.client, 'chatbot_api', {'message': 'fake KYC SMS?'})
+
+        self.assertIn('official app', response.json()['response'])
+        self.assertEqual(
+            [c.args[0] for c in mock_genai.GenerativeModel.call_args_list],
+            ['gemini-old', 'gemini-new-flash'],
+        )
+
+
 class SetupDataCommandTests(TestCase):
     def test_seeds_crimes_idempotently(self):
         call_command('setup_data', verbosity=0)

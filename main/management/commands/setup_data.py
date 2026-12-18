@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
 from main.models import CyberCrime, ChatbotConfig
@@ -186,7 +187,7 @@ class Command(BaseCommand):
             return
         try:
             config = ChatbotConfig.objects.create(
-                gemini_model='gemini-2.5-pro',
+                gemini_model=settings.GEMINI_DEFAULT_MODEL,
                 system_prompt="You are CyberResQ AI Assistant, an expert cybersecurity advisor. Provide helpful, accurate information about cyber threats, prevention tips, and reporting procedures. Always prioritize user safety and direct them to official channels when needed."
             )
             self.stdout.write('Created chatbot configuration')

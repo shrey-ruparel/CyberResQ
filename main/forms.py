@@ -2,9 +2,10 @@ from django import forms
 from .models import ChatbotConfig, CyberCrime
 
 MODEL_CHOICES = [
-    ('gemini-2.5-flash', 'Gemini 2.5 Flash (recommended)'),
+    ('gemini-3.8-flash', 'Gemini 3.8 Flash (recommended)'),
+    ('gemini-flash-latest', 'Gemini Flash (latest)'),
+    ('gemini-2.5-flash', 'Gemini 2.5 Flash'),
     ('gemini-2.5-flash-lite', 'Gemini 2.5 Flash-Lite'),
-    ('gemini-2.5-pro', 'Gemini 2.5 Pro'),
     ('gemini-2.0-flash', 'Gemini 2.0 Flash'),
 ]
 

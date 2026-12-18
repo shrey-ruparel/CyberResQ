@@ -12,6 +12,7 @@ from django.contrib import messages
 from django.conf import settings
 from django.urls import reverse
 import json
+import logging
 import re
 import sys
 from datetime import datetime, timedelta
@@ -23,6 +24,8 @@ from .models import (
 )
 from .forms import ChatbotConfigForm
 from . import training
+
+logger = logging.getLogger(__name__)
 from .utils import log_audit_action, get_client_ip, sanitize_input
 
 load_dotenv()
@@ -810,49 +813,40 @@ def chatbot_api(request):
         # Configure Gemini with stored API key
         genai.configure(api_key=api_key)
 
-        # Retired model ids saved in older configs fall back to the default model.
-        model_id = config.gemini_model
-        if not model_id or model_id in RETIRED_GEMINI_MODELS:
-            model_id = settings.GEMINI_DEFAULT_MODEL
-        
+        # Try the configured model first, then the current defaults. Google retires
+        # model ids regularly; a "model not found / no longer available" error moves
+        # on to the next candidate instead of failing the chat.
+        candidates = []
+        for candidate in [config.gemini_model, settings.GEMINI_DEFAULT_MODEL, *GEMINI_FALLBACK_MODELS]:
+            if candidate and candidate not in RETIRED_GEMINI_MODELS and candidate not in candidates:
+                candidates.append(candidate)
+
+        full_message = f"{config.system_prompt}\n\nUser: {user_message}\n\nAssistant:"
+
         try:
-            # Create model without system instruction for better compatibility
-            model = genai.GenerativeModel(model_id)
-        except Exception as e:
-            print(f"Error creating model: {e}")
+            response = None
+            for index, model_id in enumerate(candidates):
+                try:
+                    response = genai.GenerativeModel(model_id).generate_content(full_message)
+                    break
+                except Exception as model_error:
+                    retired = any(marker in str(model_error).lower()
+                                  for marker in ('404', 'not found', 'no longer available', 'is not supported'))
+                    if not retired or index == len(candidates) - 1:
+                        raise
+                    logger.warning('Gemini model %s unavailable, trying next: %s', model_id, model_error)
+
             response_time = time.time() - start_time
-            conversation.bot_response = f'Error creating AI model: {str(e)}'
-            conversation.response_time = response_time
-            conversation.error_message = str(e)
-            conversation.save()
-            
-            return JsonResponse({
-                'response': f'Error creating AI model: {str(e)}. Please try again.'
-            }, status=500)
-        
-        try:
-            # Prepare the full message with system prompt from database
-            full_message = f"{config.system_prompt}\n\nUser: {user_message}\n\nAssistant:"
-            
-            # Generate response
-            response = model.generate_content(full_message)
-            
-            # Calculate response time
-            response_time = time.time() - start_time
-            
-            # Extract text from response
+
             if response and response.text:
                 text = response.text.strip()
-                
-                # Clean up the response text
                 cleaned_text = clean_chatbot_response(text)
-                
-                # Update successful conversation
+
                 conversation.bot_response = cleaned_text
                 conversation.response_time = response_time
                 conversation.success = True
                 conversation.save()
-                
+
                 return JsonResponse({'response': cleaned_text})
             else:
                 conversation.bot_response = 'Sorry, I received an empty response. Please try again.'
@@ -860,7 +854,7 @@ def chatbot_api(request):
                 conversation.error_message = 'Empty response from AI model'
                 conversation.save()
                 return JsonResponse({'response': 'Sorry, I received an empty response. Please try again.'})
-                
+
         except Exception as e:
             print(f"Error generating content: {e}")
             response_time = time.time() - start_time
@@ -880,7 +874,7 @@ def chatbot_api(request):
                 })
             else:
                 return JsonResponse({
-                    'response': f'Sorry, I encountered an error: {str(e)}. Please try again or check the server logs.'
+                    'response': 'Sorry, the assistant is having trouble right now. Please try again in a moment.'
                 })
 
     except Exception as e:
@@ -895,7 +889,7 @@ def chatbot_api(request):
             conversation.error_message = str(e)
             conversation.save()
         
-        return JsonResponse({'response': f'Sorry, an internal error occurred: {str(e)}'}, status=500)
+        return JsonResponse({'response': 'Sorry, something went wrong. Please try again.'}, status=500)
 
 
 @csrf_exempt
@@ -915,9 +909,11 @@ def increment_clicks(request):
         return JsonResponse({'success': False, 'error': str(e)})
 
 
+GEMINI_FALLBACK_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash']
+
 RETIRED_GEMINI_MODELS = {
     'gemini-pro', 'gemini-1.0-pro', 'gemini-1.5-flash', 'gemini-1.5-pro',
-    'gemini-2.0-pro', 'gemini-exp-1206',
+    'gemini-2.0-pro', 'gemini-exp-1206', 'gemini-2.5-pro',
 }
 
 

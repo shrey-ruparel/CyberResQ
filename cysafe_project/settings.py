@@ -216,7 +216,7 @@ MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
 
 # AI chatbot: a key saved in the admin panel wins over this env var.
 GEMINI_API_KEY = config('GEMINI_API_KEY', default='')
-GEMINI_DEFAULT_MODEL = config('GEMINI_MODEL', default='gemini-2.5-flash')
+GEMINI_DEFAULT_MODEL = config('GEMINI_MODEL', default='gemini-3.8-flash')
 
 # Logging: console everywhere (hosting platforms collect stdout), plus a file locally.
 LOGGING = {
